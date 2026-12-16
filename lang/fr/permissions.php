@@ -15,4 +15,5 @@ return [
     'quotes.manage' => 'Devis',
     'media.manage' => 'Médias',
     'settings.manage' => 'Paramètres',
+    'testimonials.manage' => 'Témoignages',
 ];

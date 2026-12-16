@@ -23,6 +23,7 @@ return [
         'quotes.manage',
         'media.manage',
         'settings.manage',
+        'testimonials.manage',
     ],
 
     'roles' => [
@@ -32,7 +33,7 @@ return [
             'dashboard.view', 'users.manage', 'departments.manage', 'members.manage',
             'services.manage', 'categories.manage', 'posts.manage', 'projects.manage',
             'courses.manage', 'enrollments.manage', 'quotes.manage', 'media.manage',
-            'settings.manage',
+            'settings.manage', 'testimonials.manage',
         ],
 
         // Limité à son département (voir Policies / scope departmentScoped).
@@ -43,7 +44,7 @@ return [
 
         RoleSlug::ContentEditor->value => [
             'dashboard.view', 'posts.manage', 'projects.manage', 'categories.manage',
-            'media.manage',
+            'media.manage', 'testimonials.manage',
         ],
     ],
 

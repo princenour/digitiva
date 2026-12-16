@@ -19,12 +19,13 @@ return [
         'devis' => Resources\QuoteResource::class,
         'utilisateurs' => Resources\UserResource::class,
         'roles' => Resources\RoleResource::class,
+        'temoignages' => Resources\TestimonialResource::class,
     ],
 
     'nav' => [
         'Contenu' => [
             ['articles', 'Articles'], ['realisations', 'Réalisations'], ['services', 'Services'],
-            ['categories', 'Catégories'], ['@media', 'Médias'],
+            ['categories', 'Catégories'], ['temoignages', 'Témoignages'], ['@media', 'Médias'],
         ],
         'Équipe' => [['membres', 'Membres'], ['departements', 'Départements']],
         'Academy' => [['formations', 'Formations'], ['inscriptions', 'Inscriptions']],
