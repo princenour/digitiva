@@ -29,25 +29,42 @@
     <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $siteName, 'url' => url('/'),
         'email' => \App\Models\Setting::get('contact_email'), 'address' => \App\Models\Setting::get('contact_address')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @stack('jsonld')
+    <script>
+        (function () {
+            try {
+                var s = localStorage.getItem('digitiva:motion');
+                var on = s === 'off' ? false : s === 'on' ? true : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+                document.documentElement.dataset.motion = on ? 'on' : 'off';
+                if (on) {
+                    document.documentElement.classList.add('js-anim');
+                    // Filet de sécurité : si les animations ne démarrent pas, le contenu redevient visible.
+                    setTimeout(function () { if (!window.__animReady) document.documentElement.classList.remove('js-anim'); }, 4000);
+                }
+            } catch (e) {}
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col" x-data="{ menu: false }">
+<div id="scroll-progress" class="fixed inset-x-0 top-0 z-[80] h-0.5 bg-gold" aria-hidden="true"></div>
+<div id="page-transition" class="pointer-events-none fixed inset-0 z-[70] bg-brand-800 opacity-0" aria-hidden="true"></div>
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[60] focus:rounded focus:bg-gold focus:p-3">{{ __('Aller au contenu') }}</a>
 
 <header class="sticky top-0 z-50 border-b border-white/10 bg-brand-800/95 text-white backdrop-blur" data-site-header>
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="{{ route('home') }}" class="flex flex-col leading-none" aria-label="{{ $siteName }} — {{ __('Accueil') }}">
             <span class="text-[9px] font-semibold uppercase tracking-[0.3em] text-gold">Junior Entreprise</span>
-            <span class="text-xl font-bold tracking-wide">DIGITIVA</span>
+            <span class="text-xl font-bold tracking-wide" data-logo-text>DIGITIVA</span>
         </a>
 
-        <nav class="hidden items-center gap-1 lg:flex" aria-label="{{ __('Navigation principale') }}">
+        <nav class="relative hidden items-center gap-1 lg:flex" aria-label="{{ __('Navigation principale') }}" data-nav>
+            <span data-nav-indicator class="pointer-events-none absolute -bottom-px left-0 h-0.5 w-0 rounded bg-gold opacity-0" aria-hidden="true"></span>
             @foreach ($nav as [$route, $label])
                 @php $active = $route === 'home' ? request()->routeIs('home') : request()->routeIs(\Illuminate\Support\Str::before($route, '.').'.*') || request()->routeIs($route); @endphp
-                <a href="{{ route($route) }}" @if($active) aria-current="page" @endif
+                <a href="{{ route($route) }}" data-nav-link @if($active) aria-current="page" @endif
                    @class(['relative rounded-md px-3 py-2 text-sm font-medium transition hover:text-gold', 'text-gold' => $active])>
                     {{ $label }}
-                    @if ($active)<span class="absolute inset-x-3 -bottom-0.5 h-0.5 rounded bg-gold"></span>@endif
+                    @if ($active)<span class="nav-underline absolute inset-x-3 -bottom-0.5 h-0.5 rounded bg-gold"></span>@endif
                 </a>
             @endforeach
             <a href="{{ route('contact') }}" class="btn btn-gold ml-2">{{ __('Demander un devis') }}</a>
@@ -94,7 +111,10 @@
             </ul>
         </div>
     </div>
-    <div class="border-t border-white/10 px-4 py-4 text-center text-xs">© {{ date('Y') }} DIGITIVA — {{ __('Tous droits réservés') }}</div>
+    <div class="flex flex-col items-center justify-between gap-3 border-t border-white/10 px-4 py-4 text-xs sm:flex-row sm:px-6">
+        <span>© {{ date('Y') }} DIGITIVA — {{ __('Tous droits réservés') }}</span>
+        @include('partials.motion-toggle')
+    </div>
 </footer>
 </body>
 </html>
