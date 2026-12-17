@@ -5,7 +5,7 @@
             @if ($post->category){{ $post->category->name }} · @endif
             <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('d F Y') }}</time>
         </p>
-        <h3 class="mt-2 text-lg font-semibold group-hover:text-brand-700">{{ $post->title }}</h3>
+        <h3 class="mt-2 text-lg font-semibold transition group-hover:text-brand-700">{{ $post->title }}</h3>
         <p class="mt-1 line-clamp-3 text-sm text-gray-600">{{ $post->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($post->body), 140) }}</p>
     </div>
 </a>

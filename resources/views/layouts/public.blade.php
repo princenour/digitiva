@@ -16,7 +16,10 @@
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDesc), 160) }}">
     <link rel="canonical" href="{{ url()->current() }}">
-    <meta name="theme-color" content="#17683D">
+    <meta name="theme-color" content="#104C32">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:title" content="{{ $metaTitle }}">
@@ -50,11 +53,16 @@
 <div id="page-transition" class="pointer-events-none fixed inset-0 z-[70] bg-brand-800 opacity-0" aria-hidden="true"></div>
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[60] focus:rounded focus:bg-gold focus:p-3">{{ __('Aller au contenu') }}</a>
 
-<header class="sticky top-0 z-50 border-b border-white/10 bg-brand-800/95 text-white backdrop-blur" data-site-header>
+<header class="sticky top-0 z-50 border-b border-white/10 bg-brand-800/90 text-white backdrop-blur-xl" data-site-header>
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <a href="{{ route('home') }}" class="flex flex-col leading-none" aria-label="{{ $siteName }} — {{ __('Accueil') }}">
-            <span class="text-[9px] font-semibold uppercase tracking-[0.3em] text-gold">Junior Entreprise</span>
-            <span class="text-xl font-bold tracking-wide" data-logo-text>DIGITIVA</span>
+        <a href="{{ route('home') }}" class="group flex items-center gap-3" aria-label="{{ $siteName }} — {{ __('Accueil') }}">
+            <span class="grid h-10 w-10 place-items-center rounded-xl bg-gold text-brand-800 shadow-[0_0_24px_rgba(229,201,47,.35)]" aria-hidden="true">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none"><path d="M4 16.5 12 4l8 12.5H4Zm4.2 0L12 9.8l3.8 6.7H8.2Z" fill="currentColor"/><path d="M7 19.5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <span class="flex flex-col leading-none">
+                <span class="text-[9px] font-semibold uppercase tracking-[0.32em] text-gold">Junior Entreprise</span>
+                <span class="font-display text-xl font-bold tracking-wide" data-logo-text>DIGITIVA</span>
+            </span>
         </a>
 
         <nav class="relative hidden items-center gap-1 lg:flex" aria-label="{{ __('Navigation principale') }}" data-nav>
@@ -67,7 +75,7 @@
                     @if ($active)<span class="nav-underline absolute inset-x-3 -bottom-0.5 h-0.5 rounded bg-gold"></span>@endif
                 </a>
             @endforeach
-            <a href="{{ route('contact') }}" class="btn btn-gold ml-2">{{ __('Demander un devis') }}</a>
+            <a href="{{ route('contact') }}" class="btn btn-gold btn-shine ml-3" data-magnetic>{{ __('Demander un devis') }}</a>
         </nav>
 
         <button class="rounded-md p-2 lg:hidden" @click="menu = !menu" :aria-expanded="menu" aria-controls="mobile-nav">
@@ -88,12 +96,14 @@
     @yield('content')
 </main>
 
-<footer class="bg-brand-800 text-white/80">
-    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
+<footer class="relative overflow-hidden bg-brand-800 text-white/80">
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent"></div>
+    <div class="noise absolute inset-0"></div>
+    <div class="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-4">
         <div class="md:col-span-2">
-            <p class="text-2xl font-bold text-white">DIGITIVA</p>
-            <p class="text-xs uppercase tracking-[0.3em] text-gold">{{ \App\Models\Setting::get('site_tagline', 'Build your future') }}</p>
-            <p class="mt-4 max-w-md text-sm">{{ __('Junior Entreprise au service des organisations : conception web, logiciels, design, communication et formation.') }}</p>
+            <p class="font-display text-3xl font-bold text-white">DIGITIVA</p>
+            <p class="mt-1 text-xs uppercase tracking-[0.32em] text-gold">{{ \App\Models\Setting::get('site_tagline', 'Build your future') }}</p>
+            <p class="mt-5 max-w-md text-sm leading-relaxed">{{ __('Junior Entreprise au service des organisations : conception web, logiciels, design, communication et formation.') }}</p>
         </div>
         <div>
             <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-white">{{ __('Navigation') }}</h2>

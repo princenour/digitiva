@@ -23,7 +23,7 @@ function logoIntro() {
 function heroIntro() {
     const lines = $$('[data-hero-line]');
     if (!lines.length) return;
-    gsap.fromTo(lines, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.14, ease: 'power3.out', delay: 0.25, clearProps: 'transform' });
+    gsap.fromTo(lines, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 1, stagger: 0.12, ease: 'power3.out', delay: 0.2, clearProps: 'transform' });
 }
 
 /** Apparition progressive au défilement. */
@@ -107,6 +107,41 @@ function drawIcons() {
     });
 }
 
+/** Boutons qui suivent légèrement le pointeur. */
+function magnetic() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    $$('[data-magnetic]').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            gsap.to(el, {
+                x: (e.clientX - (r.left + r.width / 2)) * 0.28,
+                y: (e.clientY - (r.top + r.height / 2)) * 0.28,
+                duration: 0.35, ease: 'power3.out', overwrite: true,
+            });
+        });
+        el.addEventListener('pointerleave', () => {
+            gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.45)' });
+        });
+    });
+}
+
+/** Compteurs qui s'animent à l'entrée dans le viewport. */
+function counters() {
+    $$('[data-count]').forEach((el) => {
+        const end = Number(el.dataset.count);
+        const suffix = el.dataset.suffix || '';
+        if (!Number.isFinite(end)) return;
+        const obj = { n: 0 };
+        ScrollTrigger.create({
+            trigger: el, start: 'top 90%', once: true,
+            onEnter: () => gsap.to(obj, {
+                n: end, duration: 1.5, ease: 'power2.out',
+                onUpdate: () => { el.textContent = `${Math.round(obj.n)}${suffix}`; },
+            }),
+        });
+    });
+}
+
 /** Transition douce entre les pages (fondu sortant). */
 function pageTransitions() {
     const veil = document.getElementById('page-transition');
@@ -141,6 +176,8 @@ export function initAnimations() {
     navIndicator();
     drawIcons();
     pageTransitions();
+    magnetic();
+    counters();
     initTilt();
 
     window.addEventListener('load', () => ScrollTrigger.refresh());

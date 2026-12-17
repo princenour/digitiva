@@ -4,7 +4,7 @@
 @section('content')
     @include('partials.page-head', ['title' => __('Parlons de votre projet'), 'eyebrow' => __('Contact & devis'), 'lead' => __('Remplissez le formulaire : nous vous répondons sous 48 heures ouvrées.')])
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-3">
-        <form method="POST" action="{{ route('contact.store') }}" enctype="multipart/form-data" class="card space-y-4 lg:col-span-2" novalidate>
+        <form method="POST" action="{{ route('contact.store') }}" enctype="multipart/form-data" class="card space-y-4 lg:col-span-2" data-reveal novalidate>
             @csrf
             @include('partials.form-errors')
             @include('partials.antispam', ['token' => $token])
@@ -35,7 +35,7 @@
                 <p id="att-help" class="mt-1 text-xs text-gray-600">{{ __('PDF, Word, JPG ou PNG — 5 Mo maximum.') }}</p>
                 @error('attachment')<p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
             </div>
-            <button class="btn btn-primary px-8 py-3">{{ __('Envoyer ma demande') }}</button>
+            <button class="btn btn-primary btn-shine px-8 py-3" data-magnetic>{{ __('Envoyer ma demande') }}</button>
         </form>
 
         <aside class="space-y-4">
