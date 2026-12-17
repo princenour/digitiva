@@ -3,7 +3,7 @@
 @section('content')
 
 {{-- HERO --}}
-<section class="relative isolate overflow-hidden bg-brand-800 text-white" id="hero">
+<section class="relative isolate overflow-hidden bg-brand-800 text-white" id="hero" aria-label="{{ __('Présentation') }}">
     <div id="hero-3d" class="absolute inset-0 -z-10" aria-hidden="true" data-hero-3d></div>
     <div class="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_75%_30%,rgba(229,201,47,.18),transparent),linear-gradient(135deg,#104C32,#17683D)]"></div>
     <div class="mx-auto grid min-h-[78vh] max-w-7xl items-center px-4 py-20 sm:px-6">
@@ -18,6 +18,7 @@
                 <a href="{{ route('projects.index') }}" class="btn border border-white/40 px-6 py-3 text-base text-white hover:bg-white/10">{{ __('Voir nos réalisations') }}</a>
             </div>
         </div>
+        <div class="absolute bottom-4 right-4 text-xs text-white/80 sm:right-6">@include('partials.motion-toggle', ['onDark' => true])</div>
     </div>
 </section>
 
@@ -41,7 +42,7 @@
         <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach (__('site.expertises') as $e)
                 <li class="card" data-reveal data-tilt>
-                    <span class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-700 font-bold text-gold" aria-hidden="true">{{ $loop->iteration }}</span>
+                    <span class="icon-box mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand-700 text-gold">@include('partials.icon', ['name' => $e[2]])</span>
                     <h3 class="font-semibold">{{ $e[0] }}</h3>
                     <p class="mt-1 text-sm text-gray-600">{{ $e[1] }}</p>
                 </li>
