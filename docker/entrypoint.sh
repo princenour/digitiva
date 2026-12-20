@@ -11,7 +11,7 @@ npm run build
 grep -q '^APP_KEY=base64' .env || php artisan key:generate --force
 [ -e public/storage ] || php artisan storage:link || true
 
-php artisan migrate --force
+until php artisan migrate --force; do echo "En attente de MySQL..."; sleep 3; done
 
 COUNT=$(php artisan tinker --execute='echo \App\Models\User::count();' | tail -n 1)
 if [ "$COUNT" = "0" ]; then
