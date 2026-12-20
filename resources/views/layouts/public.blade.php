@@ -1,22 +1,26 @@
 @php
     $siteName = \App\Models\Setting::get('site_name', 'DIGITIVA');
     $metaTitle = trim($__env->yieldContent('title')) ? $__env->yieldContent('title').' — '.$siteName : $siteName.' — '.__('Junior Entreprise numérique');
-    $metaDesc = trim($__env->yieldContent('description')) ?: __('DIGITIVA, Junior Entreprise : développement web et logiciel, design, communication digitale, marketing et formations.');
+    $metaDesc = trim($__env->yieldContent('description')) ?: \App\Models\Setting::get('seo_description') ?: __('DIGITIVA, Junior Entreprise : développement web et logiciel, design, communication digitale, marketing et formations.');
     $ogImage = trim($__env->yieldContent('og_image')) ?: asset('images/og-default.png');
     $nav = [
         ['home', __('Accueil')], ['services.index', __('Services')], ['projects.index', __('Réalisations')],
         ['blog.index', __('Blog')], ['academy.index', 'Academy'], ['team', __('Équipe')], ['contact', __('Contact')],
     ];
+    // Dans un bloc @php : Blade ne confond pas la clé « @context » avec une directive.
+    $jsonLd = json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $siteName, 'url' => url('/'),
+        'email' => \App\Models\Setting::get('contact_email'), 'address' => \App\Models\Setting::get('contact_address')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if (!empty($preview))<meta name="robots" content="noindex, nofollow">@endif
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDesc), 160) }}">
     <link rel="canonical" href="{{ url()->current() }}">
-    <meta name="theme-color" content="#17683D">
+    <meta name="theme-color" content="#15291F">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:title" content="{{ $metaTitle }}">
@@ -26,8 +30,7 @@
     <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
     <meta name="twitter:card" content="summary_large_image">
     @yield('meta')
-    <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $siteName, 'url' => url('/'),
-        'email' => \App\Models\Setting::get('contact_email'), 'address' => \App\Models\Setting::get('contact_address')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    <script type="application/ld+json">{!! $jsonLd !!}</script>
     @stack('jsonld')
     <script>
         (function () {
@@ -46,28 +49,29 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col" x-data="{ menu: false }">
-<div id="scroll-progress" class="fixed inset-x-0 top-0 z-[80] h-0.5 bg-gold" aria-hidden="true"></div>
+<div id="scroll-progress" class="fixed inset-x-0 top-0 z-[80] h-0.5 bg-accent" aria-hidden="true"></div>
 <div id="page-transition" class="pointer-events-none fixed inset-0 z-[70] bg-brand-800 opacity-0" aria-hidden="true"></div>
-<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[60] focus:rounded focus:bg-gold focus:p-3">{{ __('Aller au contenu') }}</a>
+@if (!empty($preview))<div class="fixed inset-x-0 top-0 z-[90] bg-amber-300 px-4 py-2 text-center text-sm font-semibold text-ink" role="status">{{ __('Aperçu — ce contenu n\'est pas encore publié.') }}</div>@endif
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[60] focus:rounded focus:bg-accent focus:p-3">{{ __('Aller au contenu') }}</a>
 
 <header class="sticky top-0 z-50 border-b border-white/10 bg-brand-800/95 text-white backdrop-blur" data-site-header>
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="{{ route('home') }}" class="flex flex-col leading-none" aria-label="{{ $siteName }} — {{ __('Accueil') }}">
-            <span class="text-[9px] font-semibold uppercase tracking-[0.3em] text-gold">Junior Entreprise</span>
+            <span class="text-[9px] font-semibold uppercase tracking-[0.3em] text-accent">Junior Entreprise</span>
             <span class="text-xl font-bold tracking-wide" data-logo-text>DIGITIVA</span>
         </a>
 
         <nav class="relative hidden items-center gap-1 lg:flex" aria-label="{{ __('Navigation principale') }}" data-nav>
-            <span data-nav-indicator class="pointer-events-none absolute -bottom-px left-0 h-0.5 w-0 rounded bg-gold opacity-0" aria-hidden="true"></span>
+            <span data-nav-indicator class="pointer-events-none absolute -bottom-px left-0 h-0.5 w-0 rounded bg-accent opacity-0" aria-hidden="true"></span>
             @foreach ($nav as [$route, $label])
                 @php $active = $route === 'home' ? request()->routeIs('home') : request()->routeIs(\Illuminate\Support\Str::before($route, '.').'.*') || request()->routeIs($route); @endphp
                 <a href="{{ route($route) }}" data-nav-link @if($active) aria-current="page" @endif
-                   @class(['relative rounded-md px-3 py-2 text-sm font-medium transition hover:text-gold', 'text-gold' => $active])>
+                   @class(['relative rounded-md px-3 py-2 text-sm font-medium transition hover:text-accent', 'text-accent' => $active])>
                     {{ $label }}
-                    @if ($active)<span class="nav-underline absolute inset-x-3 -bottom-0.5 h-0.5 rounded bg-gold"></span>@endif
+                    @if ($active)<span class="nav-underline absolute inset-x-3 -bottom-0.5 h-0.5 rounded bg-accent"></span>@endif
                 </a>
             @endforeach
-            <a href="{{ route('contact') }}" class="btn btn-gold ml-2">{{ __('Demander un devis') }}</a>
+            <a href="{{ route('contact') }}" class="btn btn-accent ml-2">{{ __('Demander un devis') }}</a>
         </nav>
 
 
@@ -84,7 +88,7 @@
         @foreach ($nav as [$route, $label])
             <a href="{{ route($route) }}" class="block rounded-md px-3 py-3 text-base hover:bg-white/10">{{ $label }}</a>
         @endforeach
-        <a href="{{ route('contact') }}" class="btn btn-gold mt-2 w-full">{{ __('Demander un devis') }}</a>
+        <a href="{{ route('contact') }}" class="btn btn-accent mt-2 w-full">{{ __('Demander un devis') }}</a>
     </nav>
 </header>
 
@@ -97,21 +101,21 @@
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div class="md:col-span-2">
             <p class="text-2xl font-bold text-white">DIGITIVA</p>
-            <p class="text-xs uppercase tracking-[0.3em] text-gold">{{ \App\Models\Setting::get('site_tagline', 'Build your future') }}</p>
-            <p class="mt-4 max-w-md text-sm">{{ __('Junior Entreprise au service des organisations : conception web, logiciels, design, communication et formation.') }}</p>
+            <p class="text-xs uppercase tracking-[0.3em] text-accent">{{ \App\Models\Setting::get('site_tagline', 'Build your future') }}</p>
+            <p class="mt-4 max-w-md text-sm">{{ \App\Models\Setting::get('footer_text') ?: __('Junior Entreprise au service des organisations : conception web, logiciels, design, communication et formation.') }}</p>
         </div>
         <div>
             <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-white">{{ __('Navigation') }}</h2>
-            <ul class="space-y-2 text-sm">@foreach ($nav as [$route, $label])<li><a class="hover:text-gold" href="{{ route($route) }}">{{ $label }}</a></li>@endforeach</ul>
+            <ul class="space-y-2 text-sm">@foreach ($nav as [$route, $label])<li><a class="hover:text-accent" href="{{ route($route) }}">{{ $label }}</a></li>@endforeach</ul>
         </div>
         <div>
             <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-white">{{ __('Contact') }}</h2>
             <ul class="space-y-2 text-sm">
-                @if ($m = \App\Models\Setting::get('contact_email'))<li><a class="hover:text-gold" href="mailto:{{ $m }}">{{ $m }}</a></li>@endif
-                @if ($p = \App\Models\Setting::get('contact_phone'))<li><a class="hover:text-gold" href="tel:{{ preg_replace('/[^0-9+]/', '', $p) }}">{{ $p }}</a></li>@endif
+                @if ($m = \App\Models\Setting::get('contact_email'))<li><a class="hover:text-accent" href="mailto:{{ $m }}">{{ $m }}</a></li>@endif
+                @if ($p = \App\Models\Setting::get('contact_phone'))<li><a class="hover:text-accent" href="tel:{{ preg_replace('/[^0-9+]/', '', $p) }}">{{ $p }}</a></li>@endif
                 @if ($a = \App\Models\Setting::get('contact_address'))<li>{{ $a }}</li>@endif
                 @foreach (['facebook' => 'Facebook', 'linkedin' => 'LinkedIn', 'instagram' => 'Instagram'] as $k => $n)
-                    @if ($u = \App\Models\Setting::get('social_'.$k))<li><a class="hover:text-gold" href="{{ $u }}" rel="noopener" target="_blank">{{ $n }}<span class="sr-only"> ({{ __('nouvel onglet') }})</span></a></li>@endif
+                    @if ($u = \App\Models\Setting::get('social_'.$k))<li><a class="hover:text-accent" href="{{ $u }}" rel="noopener" target="_blank">{{ $n }}<span class="sr-only"> ({{ __('nouvel onglet') }})</span></a></li>@endif
                 @endforeach
             </ul>
         </div>

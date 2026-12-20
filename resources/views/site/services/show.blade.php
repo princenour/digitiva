@@ -12,7 +12,7 @@
                 <h2 class="mt-10 text-2xl font-bold">{{ __('Ce qui est inclus') }}</h2>
                 <ul class="mt-4 grid gap-3 sm:grid-cols-2">
                     @foreach ($service->featureList() as $f)
-                        <li class="flex gap-2 rounded-lg bg-white p-3 text-sm shadow-sm ring-1 ring-brand-100"><span class="text-gold" aria-hidden="true">✔</span>{{ $f }}</li>
+                        <li class="flex gap-2 rounded-lg bg-white p-3 text-sm shadow-sm ring-1 ring-brand-100"><span class="text-accent" aria-hidden="true">✔</span>{{ $f }}</li>
                     @endforeach
                 </ul>
             @endif

@@ -1,15 +1,15 @@
 @extends('layouts.admin')
 @section('title', $r->label())
 @section('content')
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold">{{ ucfirst($r->singular()) }} #{{ $model->id }}</h1>
-        <div class="flex gap-2">
+    <x-admin.page-header :title="\Illuminate\Support\Str::limit($r->titleOf($model), 70)" :description="ucfirst($r->singular()).' #'.$model->id"
+        :crumbs="[[$r->label(), route('admin.resource.index', $r->key)], [\Illuminate\Support\Str::limit($r->titleOf($model), 40), null]]">
+        <x-slot:actions>
             <a href="{{ route('admin.resource.index', $r->key) }}" class="btn btn-ghost">{{ __('Retour à la liste') }}</a>
             @if ($r->canEdit($model, auth()->user()))
                 <a href="{{ route('admin.resource.edit', [$r->key, $model->id]) }}" class="btn btn-primary">{{ __('Modifier') }}</a>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-admin.page-header>
 
     <dl class="card max-w-3xl divide-y divide-brand-100">
         @foreach ($fields as $field)
@@ -38,4 +38,8 @@
             @endif
         @endif
     </dl>
+
+    @if ($r->detailView())
+        @include($r->detailView(), ['model' => $model, 'r' => $r])
+    @endif
 @endsection

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Admin\Resource;
 use App\Concerns\Searchable;
 use App\Http\Controllers\Controller;
+use App\Services\ActivityLogger;
 use App\Services\MediaService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,7 @@ class ResourceController extends Controller
     private function resource(string $key): Resource
     {
         $resource = app('admin.resources')->get($key);
-        Gate::authorize($resource->permission());
+        Gate::authorize('viewAny', $resource->model());
 
         return $resource;
     }
@@ -55,6 +56,7 @@ class ResourceController extends Controller
     {
         $r = $this->resource($resource);
         abort_unless($r->canCreate(), 404);
+        Gate::authorize('create', $r->model());
 
         return view('admin.resource.form', ['r' => $r, 'model' => null, 'fields' => $r->fields(null)]);
     }
@@ -63,12 +65,16 @@ class ResourceController extends Controller
     {
         $r = $this->resource($resource);
         abort_unless($r->canCreate(), 404);
+        Gate::authorize('create', $r->model());
 
         $model = DB::transaction(function () use ($r, $request) {
             $data = $this->payload($r, null, $request);
+            $model = $r->model()::create($data);
+            $r->afterSave($model, true, $request);
 
-            return $r->model()::create($data);
+            return $model;
         });
+        $this->log($r, 'created', $model, __(':item créé(e)', ['item' => $r->singular()]));
 
         return redirect()->route('admin.resource.index', $resource)
             ->with('success', __('Enregistrement créé.'));
@@ -77,15 +83,18 @@ class ResourceController extends Controller
     public function show(Request $request, string $resource, int $id): View
     {
         $r = $this->resource($resource);
+        $model = $this->find($r, $id);
+        Gate::authorize('view', $model);
+        $r->onShow($model, $request->user());
 
-        return view('admin.resource.show', ['r' => $r, 'model' => $this->find($r, $id), 'fields' => $r->fields(null)]);
+        return view('admin.resource.show', ['r' => $r, 'model' => $model, 'fields' => $r->fields(null)]);
     }
 
     public function edit(Request $request, string $resource, int $id): View
     {
         $r = $this->resource($resource);
         $model = $this->find($r, $id);
-        abort_unless($r->canEdit($model, $request->user()), 403);
+        Gate::authorize('update', $model);
 
         return view('admin.resource.form', ['r' => $r, 'model' => $model, 'fields' => $r->fields($model)]);
     }
@@ -94,9 +103,13 @@ class ResourceController extends Controller
     {
         $r = $this->resource($resource);
         $model = $this->find($r, $id);
-        abort_unless($r->canEdit($model, $request->user()), 403);
+        Gate::authorize('update', $model);
 
-        DB::transaction(fn () => $model->update($this->payload($r, $model, $request)));
+        DB::transaction(function () use ($r, $model, $request) {
+            $model->update($this->payload($r, $model, $request));
+            $r->afterSave($model, false, $request);
+        });
+        $this->log($r, 'updated', $model, __(':item modifié(e)', ['item' => $r->singular()]));
 
         return redirect()->route('admin.resource.index', $resource)
             ->with('success', __('Modifications enregistrées.'));
@@ -107,13 +120,23 @@ class ResourceController extends Controller
         $r = $this->resource($resource);
         $model = $this->find($r, $id);
 
-        if (! $r->canDelete($model, $request->user())) {
+        if (! Gate::allows('delete', $model)) {
             return back()->with('error', __('Suppression impossible : cet élément est protégé ou encore utilisé.'));
         }
 
+        $title = $r->titleOf($model);
         $model->delete();
+        $this->log($r, 'deleted', $model, __(':item supprimé(e)', ['item' => $r->singular()]), $title);
 
         return back()->with('success', __('Élément supprimé.'));
+    }
+
+    private function log(Resource $r, string $action, Model $model, string $text, ?string $title = null): void
+    {
+        if ($r->logsActivity()) {
+            $title ??= $r->titleOf($model);
+            ActivityLogger::log($action, $model, $text.' : '.$title, $title);
+        }
     }
 
     /** Valide puis construit les données à enregistrer (champs, images, cases à cocher). */
@@ -125,7 +148,7 @@ class ResourceController extends Controller
 
         foreach ($fields as $field) {
             $name = $field['name'];
-            if (! empty($field['readonly'])) {
+            if (! empty($field['readonly']) || ! empty($field['pivot'])) {
                 continue;
             }
             switch ($field['type']) {
@@ -138,6 +161,21 @@ class ResourceController extends Controller
                         $data[$name] = $this->media->replace($current, $request->file($name), $request->input($name.'_alt'), $request->user())->id;
                     } elseif ($request->boolean($name.'_remove') && $current) {
                         $data[$name] = null;
+                    }
+                    break;
+                case 'file':
+                    // Fichier privé : nom généré, métadonnées conservées (jamais le nom envoyé par le navigateur comme chemin).
+                    if ($request->hasFile($name)) {
+                        $file = $request->file($name);
+                        if ($model?->path) {
+                            \Illuminate\Support\Facades\Storage::disk('local')->delete($model->path);
+                        }
+                        $data += [
+                            'path' => $file->store('documents', 'local'),
+                            'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                            'mime_type' => $file->getMimeType(),
+                            'size' => $file->getSize(),
+                        ];
                     }
                     break;
                 default:

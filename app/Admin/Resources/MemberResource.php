@@ -28,7 +28,7 @@ class MemberResource extends Resource
             ['label' => __('Nom'), 'value' => fn ($m) => $m->full_name],
             ['label' => __('Fonction'), 'value' => fn ($m) => $m->job_title],
             ['label' => __('Département'), 'value' => fn ($m) => $m->department?->name],
-            ['label' => __('Visibilité'), 'value' => fn ($m) => $m->is_public ? __('Public') : __('Masqué'), 'badge' => true],
+            ['label' => __('Visibilité'), 'value' => fn ($m) => $m->is_public ? __('Public') : __('Masqué'), 'badge' => true, 'tone' => fn ($m) => $m->is_public ? 'success' : 'neutral'],
         ];
     }
 

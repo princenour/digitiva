@@ -25,7 +25,7 @@
                 @if (! $course->is_open)
                     <p class="mt-2 text-sm text-gray-600">{{ __('Les inscriptions sont fermées pour cette formation.') }}</p>
                 @else
-                    @if ($course->remainingSeats() === 0)<p class="mt-2 rounded bg-gold/20 p-2 text-sm">{{ __('Formation complète : vous serez placé(e) sur liste d\'attente.') }}</p>@endif
+                    @if ($course->remainingSeats() === 0)<p class="mt-2 rounded bg-accent/20 p-2 text-sm">{{ __('Formation complète : vous serez placé(e) sur liste d\'attente.') }}</p>@endif
                     @include('partials.form-errors')
                     <form method="POST" action="{{ route('academy.enroll', $course) }}" class="mt-4 space-y-3" novalidate>
                         @csrf

@@ -1,11 +1,11 @@
 import {
-    AmbientLight, BoxGeometry, BufferGeometry, Color, DirectionalLight, EdgesGeometry, Float32BufferAttribute, Group,
+    AmbientLight, BoxGeometry, BufferGeometry, DirectionalLight, EdgesGeometry, Float32BufferAttribute, Group,
     IcosahedronGeometry, LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
     OctahedronGeometry, PerspectiveCamera, PointLight, Points, PointsMaterial, Scene, TetrahedronGeometry,
     TorusGeometry, WebGLRenderer,
 } from 'three';
 
-const GREEN = 0x17683d; const GREEN_DARK = 0x104c32; const GREEN_MID = 0x26794d; const GOLD = 0xe5c92f;
+const PETROL = 0x1f5a63; const PETROL_DARK = 0x12353b; const OLIVE = 0x8a9b45; const LIME = 0xc9dd72;
 
 /**
  * Objet 3D abstrait (noyau facetté, anneaux, fragments flottants, particules) avec parallaxe souris.
@@ -29,29 +29,30 @@ export function initHero3D(container) {
     camera.position.set(0, 0, 8);
 
     scene.add(new AmbientLight(0xffffff, 0.55));
-    const key = new DirectionalLight(GOLD, 2.2); key.position.set(4, 5, 5); scene.add(key);
-    const fill = new PointLight(0x4fd18b, 18, 20); fill.position.set(-4, -2, 3); scene.add(fill);
+    const key = new DirectionalLight(LIME, 2.2); key.position.set(4, 5, 5); scene.add(key);
+    const fill = new PointLight(0x6fc3cf, 18, 20); fill.position.set(-4, -2, 3); scene.add(fill);
 
-    const world = new Group(); scene.add(world);
+    const stage = new Group(); scene.add(stage); // apparition + défilement
+    const world = new Group(); stage.add(world);
     const disposables = [];
     const track = (o) => { disposables.push(o); return o; };
 
     // Noyau facetté + arêtes dorées
     const coreGeo = track(new IcosahedronGeometry(1.25, 1));
-    const core = new Mesh(coreGeo, track(new MeshStandardMaterial({ color: GREEN, emissive: GREEN_DARK, metalness: 0.35, roughness: 0.38, flatShading: true })));
-    const edges = new LineSegments(track(new EdgesGeometry(new IcosahedronGeometry(1.3, 1))), track(new LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.85 })));
+    const core = new Mesh(coreGeo, track(new MeshStandardMaterial({ color: PETROL, emissive: PETROL_DARK, metalness: 0.35, roughness: 0.38, flatShading: true })));
+    const edges = new LineSegments(track(new EdgesGeometry(new IcosahedronGeometry(1.3, 1))), track(new LineBasicMaterial({ color: LIME, transparent: true, opacity: 0.85 })));
     const hero = new Group(); hero.add(core, edges); world.add(hero);
 
     // Anneaux
-    const ringA = new Mesh(track(new TorusGeometry(2.1, 0.014, 8, 160)), track(new MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.8 })));
-    const ringB = new Mesh(track(new TorusGeometry(2.7, 0.01, 8, 160)), track(new MeshBasicMaterial({ color: 0x7fe0a8, transparent: true, opacity: 0.45 })));
+    const ringA = new Mesh(track(new TorusGeometry(2.1, 0.014, 8, 160)), track(new MeshBasicMaterial({ color: LIME, transparent: true, opacity: 0.8 })));
+    const ringB = new Mesh(track(new TorusGeometry(2.7, 0.01, 8, 160)), track(new MeshBasicMaterial({ color: 0x8fd0d8, transparent: true, opacity: 0.45 })));
     ringA.rotation.x = Math.PI / 2.3; ringB.rotation.set(Math.PI / 3, 0.6, 0);
     world.add(ringA, ringB);
 
     // Fragments flottants (couches de profondeur différentes)
     const shapes = [() => new OctahedronGeometry(1), () => new TetrahedronGeometry(1), () => new BoxGeometry(1.2, 1.2, 1.2)].map((f) => track(f()));
-    const mats = [track(new MeshStandardMaterial({ color: GOLD, metalness: 0.5, roughness: 0.3, flatShading: true })),
-                  track(new MeshStandardMaterial({ color: GREEN_MID, metalness: 0.3, roughness: 0.4, flatShading: true }))];
+    const mats = [track(new MeshStandardMaterial({ color: LIME, metalness: 0.5, roughness: 0.3, flatShading: true })),
+                  track(new MeshStandardMaterial({ color: PETROL, metalness: 0.3, roughness: 0.4, flatShading: true }))];
     const floaters = [];
     const count = small ? 7 : 14;
     for (let i = 0; i < count; i++) {
@@ -60,14 +61,14 @@ export function initHero3D(container) {
         m.position.set(Math.cos(a) * radius, Math.sin(b) * radius * 0.7, Math.sin(a) * radius * 0.6 - 1);
         m.scale.setScalar(MathUtils.randFloat(0.08, 0.26));
         world.add(m);
-        floaters.push({ m, base: m.position.clone(), speed: MathUtils.randFloat(0.3, 0.9), phase: Math.random() * 6.28, spin: new Color(Math.random(), Math.random(), 0) });
+        floaters.push({ m, base: m.position.clone(), speed: MathUtils.randFloat(0.3, 0.9), phase: Math.random() * 6.28 });
     }
 
     // Particules
     const n = small ? 120 : 380; const pos = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { pos[i * 3] = MathUtils.randFloatSpread(16); pos[i * 3 + 1] = MathUtils.randFloatSpread(10); pos[i * 3 + 2] = MathUtils.randFloatSpread(8) - 1; }
     const pGeo = track(new BufferGeometry()); pGeo.setAttribute('position', new Float32BufferAttribute(pos, 3));
-    const dust = new Points(pGeo, track(new PointsMaterial({ color: GOLD, size: 0.035, transparent: true, opacity: 0.6, depthWrite: false })));
+    const dust = new Points(pGeo, track(new PointsMaterial({ color: LIME, size: 0.035, transparent: true, opacity: 0.6, depthWrite: false })));
     scene.add(dust);
 
     // Taille + composition responsive (objet à droite sur grand écran, derrière le texte sur mobile)
@@ -76,8 +77,9 @@ export function initHero3D(container) {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         const wide = w >= 1024;
-        world.position.set(wide ? 2.6 : 0, wide ? 0 : 1.1, 0);
-        world.scale.setScalar(wide ? 1 : w < 520 ? 0.62 : 0.8);
+        // Mobile / tablette : l'objet reste au-dessus du titre pour ne pas gêner la lecture.
+        world.position.set(wide ? 2.6 : w < 520 ? 0.5 : 1.3, wide ? 0 : 2.25, 0);
+        world.scale.setScalar(wide ? 1 : w < 520 ? 0.42 : 0.55);
         camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize); ro.observe(container); resize();
@@ -103,6 +105,12 @@ export function initHero3D(container) {
         dust.rotation.y = t * 0.02;
         // Profondeur : la caméra se décale avec la souris, chaque couche bouge différemment.
         camera.position.x = eased.x * 0.7; camera.position.y = -eased.y * 0.45; camera.lookAt(0, 0, 0);
+        const intro = 1 - Math.pow(1 - Math.min(t / 1.6, 1), 3); // apparition douce
+        stage.scale.setScalar(0.6 + 0.4 * intro);
+        stage.rotation.y = (1 - intro) * -1.2;
+        const scrolled = Math.min(window.scrollY / (container.clientHeight || 1), 1);
+        stage.rotation.z = scrolled * 0.35;
+        camera.position.z = 8 + scrolled * 2;
         renderer.render(scene, camera);
     };
     const start = () => { if (!raf && visible && !document.hidden) { raf = requestAnimationFrame(loop); } };

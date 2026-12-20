@@ -64,6 +64,32 @@ abstract class Resource
         return $this->canEdit($model, $user);
     }
 
+    /** Les modifications de ce module alimentent le journal d'activité. */
+    public function logsActivity(): bool
+    {
+        return true;
+    }
+
+    /** Vue Blade complémentaire affichée sous la fiche (relations, historique…). */
+    public function detailView(): ?string
+    {
+        return null;
+    }
+
+    /** Appelé à l'ouverture d'une fiche (ex. marquer une demande comme lue). */
+    public function onShow(Model $model, User $user): void {}
+
+    /** Appelé après création / modification (effets de bord métier). */
+    public function afterSave(Model $model, bool $created, Request $request): void {}
+
+    /** Libellé lisible d'un enregistrement (journal, recherche). */
+    public function titleOf(Model $model): string
+    {
+        $first = $this->columns()[0]['value'] ?? null;
+
+        return $first ? (string) $first($model) : '#'.$model->getKey();
+    }
+
     public function sort(): array
     {
         return ['id', 'desc'];
@@ -117,6 +143,9 @@ abstract class Resource
             'checkbox' => $v ? __('Oui') : __('Non'),
             'select' => (string) ($field['options'][is_object($v) && isset($v->value) ? $v->value : $v] ?? ''),
             'password' => '••••••••',
+            'date' => $v?->format('d/m/Y') ?? '',
+            'file' => (string) ($model->original_name ?? ''),
+            'checkboxes' => $model->{$field['name']}->pluck('name')->implode(', '),
             'image' => $model->{$field['relation'] ?? ''}?->url ?? '',
             default => $v instanceof \DateTimeInterface ? $v->format('d/m/Y H:i') : (is_object($v) && isset($v->value) ? (string) $v->value : (string) $v),
         };

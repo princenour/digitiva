@@ -23,11 +23,16 @@ class AuthenticatedSessionController extends Controller
 
         $request->user()->forceFill(['last_login_at' => now()])->saveQuietly();
 
+        \App\Services\ActivityLogger::log('login', $request->user(), __('Connexion de :n', ['n' => $request->user()->name]), $request->user()->name);
+
         return redirect()->intended(route('admin.dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        if ($request->user()) {
+            \App\Services\ActivityLogger::log('logout', $request->user(), __('Déconnexion de :n', ['n' => $request->user()->name]), $request->user()->name);
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

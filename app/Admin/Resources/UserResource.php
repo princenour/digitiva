@@ -42,7 +42,7 @@ class UserResource extends Resource
             ['label' => __('E-mail'), 'value' => fn ($m) => $m->email],
             ['label' => __('Rôle'), 'value' => fn ($m) => $m->role?->name, 'badge' => true],
             ['label' => __('Département'), 'value' => fn ($m) => $m->department?->name],
-            ['label' => __('Statut'), 'value' => fn ($m) => $m->is_active ? __('Actif') : __('Désactivé'), 'badge' => true],
+            ['label' => __('Statut'), 'value' => fn ($m) => $m->is_active ? __('Actif') : __('Désactivé'), 'badge' => true, 'tone' => fn ($m) => $m->is_active ? 'success' : 'danger'],
             ['label' => __('Dernière connexion'), 'value' => fn ($m) => $m->last_login_at?->format('d/m/Y H:i') ?? '—'],
         ];
     }

@@ -21,7 +21,7 @@ class TestimonialResource extends Resource
             ['label' => __('Auteur'), 'value' => fn ($m) => $m->author_name],
             ['label' => __('Fonction'), 'value' => fn ($m) => $m->author_role],
             ['label' => __('Témoignage'), 'value' => fn ($m) => $m->quote],
-            ['label' => __('Statut'), 'value' => fn ($m) => $m->is_published ? __('Publié') : __('Masqué'), 'badge' => true],
+            ['label' => __('Statut'), 'value' => fn ($m) => $m->is_published ? __('Publié') : __('Masqué'), 'badge' => true, 'tone' => fn ($m) => $m->is_published ? 'success' : 'neutral'],
         ];
     }
 

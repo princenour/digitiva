@@ -1,26 +1,38 @@
 @extends('layouts.public')
-@section('description', __('DIGITIVA, Junior Entreprise : développement web et logiciel, design UI/UX, communication digitale, marketing et formations. Construisons votre avenir numérique.'))
+@section('description', \App\Models\Setting::get('seo_description') ?: __('DIGITIVA, Junior Entreprise : développement web et logiciel, design UI/UX, communication digitale, marketing et formations. Construisons votre avenir numérique.'))
 @section('content')
 
 {{-- HERO --}}
-<section class="relative isolate overflow-hidden bg-brand-800 text-white" id="hero" aria-label="{{ __('Présentation') }}">
+<section class="on-dark relative isolate overflow-hidden bg-brand-800 text-white" id="hero" aria-label="{{ __('Présentation') }}">
     <div id="hero-3d" class="absolute inset-0 -z-10" aria-hidden="true" data-hero-3d></div>
-    <div class="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_75%_30%,rgba(229,201,47,.18),transparent),linear-gradient(135deg,#104C32,#17683D)]"></div>
-    <div class="mx-auto grid min-h-[78vh] max-w-7xl items-center px-4 py-20 sm:px-6">
+    <div class="hero-bg absolute inset-0 -z-20" aria-hidden="true"></div>
+    <div class="hero-grid absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="mx-auto grid min-h-[82vh] max-w-7xl items-end px-4 pb-20 pt-48 sm:px-6 lg:items-center lg:py-20">
         <div class="max-w-2xl">
-            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-gold" data-hero-line>Junior Entreprise · Build your future</p>
-            <h1 class="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-6xl" data-hero-line>
-                {{ __('Le numérique qui fait grandir') }} <span class="text-gold">{{ __('votre organisation') }}</span>
+            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-accent" data-hero-line>Junior Entreprise · Build your future</p>
+            <h1 class="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl" data-hero-title>
+                {{ __('Le numérique qui fait grandir') }} <span class="text-accent">{{ __('votre organisation') }}</span>
             </h1>
-            <p class="mt-6 max-w-xl text-lg text-white/80" data-hero-line>{{ __('Sites web, logiciels, design, communication et formation : une équipe d\'étudiants talentueux, encadrée et exigeante.') }}</p>
+            <p class="mt-6 max-w-xl text-lg text-white/80" data-hero-line>{{ \App\Support\SiteContent::get('home_hero_text') }}</p>
             <div class="mt-8 flex flex-wrap gap-3" data-hero-line>
-                <a href="{{ route('contact') }}" class="btn btn-gold px-6 py-3 text-base">{{ __('Démarrer un projet') }}</a>
+                <a href="{{ route('contact') }}" class="btn btn-accent px-6 py-3 text-base" data-magnetic>{{ __('Démarrer un projet') }}</a>
                 <a href="{{ route('projects.index') }}" class="btn border border-white/40 px-6 py-3 text-base text-white hover:bg-white/10">{{ __('Voir nos réalisations') }}</a>
             </div>
         </div>
         <div class="absolute bottom-4 right-4 text-xs text-white/80 sm:right-6">@include('partials.motion-toggle', ['onDark' => true])</div>
     </div>
 </section>
+
+{{-- BANDEAU --}}
+<div class="marquee border-y border-brand-100 bg-accent py-3 text-ink">
+    <div class="marquee-track">
+        @foreach ([false, true] as $copy)
+            <ul class="items-center" @if($copy) aria-hidden="true" @endif>
+                @foreach (__('site.expertises') as $e)<li class="flex items-center gap-6 px-3 text-sm font-semibold uppercase tracking-widest whitespace-nowrap">{{ $e[0] }}<span aria-hidden="true">✦</span></li>@endforeach
+            </ul>
+        @endforeach
+    </div>
+</div>
 
 {{-- À PROPOS / MISSION / VISION / VALEURS --}}
 <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6" id="a-propos">
@@ -29,7 +41,7 @@
         @foreach (['mission', 'vision', 'values'] as $k)
             <div class="card" data-reveal data-tilt>
                 <h3 class="text-lg font-semibold text-brand-700">{{ __('site.'.$k.'.title') }}</h3>
-                <p class="mt-2 text-sm text-gray-600">{{ __('site.'.$k.'.text') }}</p>
+                <p class="mt-2 text-sm text-gray-600">{{ \App\Support\SiteContent::get('home_'.$k) }}</p>
             </div>
         @endforeach
     </div>
@@ -42,7 +54,7 @@
         <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach (__('site.expertises') as $e)
                 <li class="card" data-reveal data-tilt>
-                    <span class="icon-box mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand-700 text-gold">@include('partials.icon', ['name' => $e[2]])</span>
+                    <span class="icon-box mb-3 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand-700 text-accent">@include('partials.icon', ['name' => $e[2]])</span>
                     <h3 class="font-semibold">{{ $e[0] }}</h3>
                     <p class="mt-1 text-sm text-gray-600">{{ $e[1] }}</p>
                 </li>
@@ -64,16 +76,16 @@
 
 {{-- RÉALISATIONS --}}
 @if ($projects->isNotEmpty())
-<section class="bg-brand-800 py-20 text-white" id="realisations">
+<section class="on-dark bg-brand-800 py-20 text-white" id="realisations">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
         <div class="mb-10 max-w-2xl" data-reveal>
-            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-gold">{{ __('Réalisations') }}</p>
-            <h2 class="text-3xl font-bold sm:text-4xl">{{ __('Des projets livrés, des clients satisfaits') }}<span class="text-gold">.</span></h2>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-accent">{{ __('Réalisations') }}</p>
+            <h2 class="text-3xl font-bold sm:text-4xl">{{ __('Des projets livrés, des clients satisfaits') }}<span class="text-accent">.</span></h2>
         </div>
         <div class="grid gap-5 text-ink sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($projects as $project) @include('partials.project-card', ['project' => $project]) @endforeach
         </div>
-        <p class="mt-8 text-center"><a href="{{ route('projects.index') }}" class="btn btn-gold">{{ __('Toutes les réalisations') }}</a></p>
+        <p class="mt-8 text-center"><a href="{{ route('projects.index') }}" class="btn btn-accent">{{ __('Toutes les réalisations') }}</a></p>
     </div>
 </section>
 @endif
@@ -90,11 +102,11 @@
 @endif
 
 {{-- ACADEMY --}}
-<section class="bg-gradient-to-br from-brand-700 to-brand-800 py-20 text-white" id="academy">
+<section class="on-dark bg-gradient-to-br from-brand-700 to-brand-800 py-20 text-white" id="academy">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
         <div class="mb-10 max-w-2xl" data-reveal>
-            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-gold">DIGITIVA Academy</p>
-            <h2 class="text-3xl font-bold sm:text-4xl">{{ __('Apprenez le numérique par la pratique') }}<span class="text-gold">.</span></h2>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-accent">DIGITIVA Academy</p>
+            <h2 class="text-3xl font-bold sm:text-4xl">{{ __('Apprenez le numérique par la pratique') }}<span class="text-accent">.</span></h2>
             <p class="mt-3 text-white/80">{{ __('Des formations concrètes, animées par nos membres, pour acquérir des compétences immédiatement utiles.') }}</p>
         </div>
         @if ($courses->isNotEmpty())
@@ -109,7 +121,7 @@
                 @endforeach
             </div>
         @endif
-        <p class="mt-8"><a href="{{ route('academy.index') }}" class="btn btn-gold">{{ __('Découvrir les formations') }}</a></p>
+        <p class="mt-8"><a href="{{ route('academy.index') }}" class="btn btn-accent">{{ __('Découvrir les formations') }}</a></p>
     </div>
 </section>
 
@@ -139,11 +151,11 @@
 @endif
 
 {{-- CTA --}}
-<section class="bg-brand-800 py-16 text-center text-white">
-    <div class="mx-auto max-w-3xl px-4" data-reveal>
-        <h2 class="text-3xl font-bold sm:text-4xl">{{ __('Un projet en tête ?') }}<span class="text-gold">.</span></h2>
-        <p class="mt-3 text-white/80">{{ __('Décrivez votre besoin, nous revenons vers vous sous 48 heures avec une proposition.') }}</p>
-        <a href="{{ route('contact') }}" class="btn btn-gold mt-6 px-8 py-3 text-base">{{ __('Demander un devis gratuit') }}</a>
+<section class="px-4 py-20 sm:px-6">
+    <div class="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-accent px-6 py-14 text-center text-ink" data-reveal>
+        <h2 class="text-3xl font-bold tracking-tight sm:text-5xl">{{ \App\Support\SiteContent::get('home_cta_title') }}</h2>
+        <p class="mx-auto mt-3 max-w-xl text-ink/80">{{ \App\Support\SiteContent::get('home_cta_text') }}</p>
+        <a href="{{ route('contact') }}" class="btn btn-primary mt-7 px-8 py-3 text-base" data-magnetic>{{ __('Demander un devis gratuit') }}</a>
     </div>
 </section>
 @endsection

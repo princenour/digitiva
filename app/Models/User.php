@@ -55,6 +55,11 @@ class User extends Authenticatable
         return $this->hasMany(QuoteRequest::class, 'assigned_to');
     }
 
+    public function assignedTasks(): HasMany
+    {
+        return $this->hasMany(Task::class, 'assignee_id');
+    }
+
     public function hasRole(RoleSlug|string ...$slugs): bool
     {
         $current = $this->role?->slug;

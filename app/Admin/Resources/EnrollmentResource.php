@@ -26,7 +26,7 @@ class EnrollmentResource extends Resource
             ['label' => __('Nom'), 'value' => fn ($m) => $m->full_name],
             ['label' => __('E-mail'), 'value' => fn ($m) => $m->email],
             ['label' => __('Formation'), 'value' => fn ($m) => $m->course?->title],
-            ['label' => __('Statut'), 'value' => fn ($m) => $m->status->label(), 'badge' => true],
+            ['label' => __('Statut'), 'value' => fn ($m) => $m->status->label(), 'badge' => true, 'tone' => fn ($m) => ['pending' => 'warning', 'accepted' => 'success', 'waitlisted' => 'info', 'rejected' => 'danger'][$m->status->value] ?? 'neutral'],
             ['label' => __('Reçue le'), 'value' => fn ($m) => $m->created_at->format('d/m/Y')],
         ];
     }

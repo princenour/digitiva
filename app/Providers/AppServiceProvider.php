@@ -14,6 +14,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton('admin.resources', fn () => new \App\Admin\Registry());
+        $this->app->singleton(\App\Services\NotificationService::class);
     }
 
     public function boot(): void
@@ -30,12 +31,9 @@ class AppServiceProvider extends ServiceProvider
         // Notifications du back-office (compteurs).
         View::composer('layouts.admin', function ($view) {
             $user = auth()->user();
-            $view->with('notifications', [
-                'quotes' => $user?->hasPermission('quotes.manage')
-                    ? QuoteRequest::where('status', 'new')->count() : 0,
-                'enrollments' => $user?->hasPermission('enrollments.manage')
-                    ? Enrollment::where('status', 'pending')->count() : 0,
-            ]);
+            $view->with('notifications', $user
+                ? app(\App\Services\NotificationService::class)->counts($user)
+                : ['quotes' => 0, 'enrollments' => 0, 'total' => 0]);
         });
     }
 }
