@@ -1,58 +1,38 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DIGITIVA — site web de la Junior Entreprise
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Site vitrine + back-office, Laravel 13 / PHP 8.3, Blade + Tailwind CSS 4 + Alpine.js, animations GSAP et Three.js.
+MySQL/MariaDB en local (WampServer), PostgreSQL en production — **même code, seul `.env` change**.
 
-## About Laravel
+## Fonctionnalités
+- **Site public** : accueil immersif (scène 3D), services (+ demande de devis), réalisations filtrables, blog (recherche, catégories, pagination),
+  DIGITIVA Academy (formations + inscriptions avec gestion des places), équipe, contact, SEO (métadonnées, Open Graph, JSON-LD, sitemap, robots).
+- **Back-office `/admin`** : tableau de bord (statistiques, graphique, activités), CRUD complet (utilisateurs, rôles, départements, membres, services,
+  catégories, articles, réalisations, formations, inscriptions, devis, témoignages, médias, paramètres) avec recherche, filtres et pagination.
+- **Rôles** : super administrateur, administrateur, responsable de département (périmètre limité à son département), éditeur de contenu.
+- **Sécurité** : CSRF, hachage, limitation de connexion, validation serveur, uploads sécurisés, pièces jointes privées, en-têtes, anti-spam — voir [docs/SECURITE.md](docs/SECURITE.md).
+- **Accessibilité** WCAG 2.2 AA visée : labels, focus visible, navigation clavier, textes alternatifs, option « Réduire les animations ».
+- **Multilingue** : français (principal) + anglais prêt (`lang/`), sélecteur dans le footer.
+- **Qualité** : tests automatisés, CI GitHub Actions sur SQLite, MySQL et PostgreSQL, sauvegardes planifiées.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Démarrage rapide (local)
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install && cp .env.example .env && php artisan key:generate
+# créer la base « digitiva » (phpMyAdmin), renseigner .env (dont ADMIN_PASSWORD)
+php artisan migrate --seed && php artisan storage:link
+npm install --legacy-peer-deps && npm run dev      # + php artisan serve
+php artisan test
 ```
+Guide complet WampServer : [docs/INSTALL-WAMP.md](docs/INSTALL-WAMP.md).
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Documentation
+| Sujet | Fichier |
+|---|---|
+| Installation WampServer | [docs/INSTALL-WAMP.md](docs/INSTALL-WAMP.md) |
+| PostgreSQL / Neon en production | [docs/POSTGRESQL-PRODUCTION.md](docs/POSTGRESQL-PRODUCTION.md) |
+| Déploiement, branches, GitHub Actions | [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) |
+| Architecture, ajouter un module / une langue | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Sécurité | [docs/SECURITE.md](docs/SECURITE.md) |
+| Contribuer | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Identité
+Vert `#17683D` · vert foncé `#104C32` · vert secondaire `#26794D` · jaune doré `#E5C92F` · blanc cassé `#F7F9F6` · gris clair `#E8EEE9` · noir profond `#17231D`.

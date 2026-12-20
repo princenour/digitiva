@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\ClearsPublicCache;
 use App\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Member extends Model
 {
-    use Searchable;
+    use ClearsPublicCache, Searchable;
 
     protected array $searchable = ['full_name', 'job_title'];
 

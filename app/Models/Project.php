@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\ClearsPublicCache;
 use App\Concerns\HasMedia;
 use App\Concerns\HasSlug;
 use App\Concerns\Searchable;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Project extends Model
 {
-    use HasMedia, HasSlug, Searchable;
+    use ClearsPublicCache, HasMedia, HasSlug, Searchable;
 
     protected array $searchable = ['title', 'summary', 'technologies'];
 

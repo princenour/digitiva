@@ -1,0 +1,47 @@
+name: Déploiement
+
+# Se déclenche sur main (version validée). Désactivé tant que la variable de dépôt DEPLOY_ENABLED n'est pas « true ».
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Préparer et déployer
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production        # protégez cet environnement (relecture obligatoire) dans les paramètres GitHub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, mbstring, intl, gd, fileinfo
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      - run: npm ci --legacy-peer-deps && npm run build
+      - name: Envoyer les fichiers (rsync)
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          install -m 600 /dev/null ~/key && printf '%s\n' "$SSH_KEY" > ~/key
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || { mkdir -p ~/.ssh && ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts; }
+          rsync -az --delete \
+            --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='tests' \
+            --exclude='.env' --exclude='storage/' --exclude='public/storage' \
+            -e "ssh -i ~/key" ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+      - name: Migrer et optimiser
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh -i ~/key "$SSH_USER@$SSH_HOST" "cd $DEPLOY_PATH && php artisan migrate --force && php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan storage:link || true"

@@ -70,10 +70,15 @@
             <a href="{{ route('contact') }}" class="btn btn-gold ml-2">{{ __('Demander un devis') }}</a>
         </nav>
 
-        <button class="rounded-md p-2 lg:hidden" @click="menu = !menu" :aria-expanded="menu" aria-controls="mobile-nav">
-            <span class="sr-only">{{ __('Menu') }}</span>
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
+
+        <div class="flex items-center gap-2">
+            @include('partials.lang-switch')
+            <button class="rounded-md p-2 lg:hidden" @click="menu = !menu" :aria-expanded="menu" aria-controls="mobile-nav">
+                <span class="sr-only">{{ __('Menu') }}</span>
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+
     </div>
     <nav id="mobile-nav" x-show="menu" x-cloak x-transition @keydown.escape.window="menu = false" class="border-t border-white/10 px-4 pb-4 lg:hidden" aria-label="{{ __('Navigation mobile') }}">
         @foreach ($nav as [$route, $label])
@@ -113,7 +118,7 @@
     </div>
     <div class="flex flex-col items-center justify-between gap-3 border-t border-white/10 px-4 py-4 text-xs sm:flex-row sm:px-6">
         <span>© {{ date('Y') }} DIGITIVA — {{ __('Tous droits réservés') }}</span>
-        @include('partials.motion-toggle')
+        
     </div>
 </footer>
 </body>

@@ -78,7 +78,7 @@ return [
     |
     */
 
-    'supported_locales' => ['fr'],
+    'supported_locales' => ['fr', 'en'],
 
     'locale' => env('APP_LOCALE', 'en'),
 

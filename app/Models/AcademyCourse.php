@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\ClearsPublicCache;
 use App\Concerns\HasSlug;
 use App\Concerns\Searchable;
 use App\Enums\CourseLevel;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AcademyCourse extends Model
 {
-    use HasSlug, Searchable;
+    use ClearsPublicCache, HasSlug, Searchable;
 
     protected $table = 'academy_courses';
 

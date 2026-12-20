@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\ClearsPublicCache;
 use App\Concerns\HasSlug;
 use App\Concerns\Searchable;
 use App\Enums\CategoryType;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    use HasSlug, Searchable;
+    use ClearsPublicCache, HasSlug, Searchable;
 
     protected string $slugSource = 'name';
 

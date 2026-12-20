@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Concerns\ClearsPublicCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
 {
+    use ClearsPublicCache;
+
     protected $table = 'media';
 
     protected $fillable = ['disk', 'path', 'original_name', 'alt_text', 'mime_type', 'size', 'uploaded_by'];

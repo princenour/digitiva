@@ -131,6 +131,16 @@ return [
     |
     */
 
-    'serializable_classes' => false,
-
+    'serializable_classes' => [
+    \Illuminate\Database\Eloquent\Collection::class,
+    \App\Models\Service::class,
+    \App\Models\Project::class,
+    \App\Models\Member::class,
+    \App\Models\AcademyCourse::class,
+    \App\Models\Post::class,
+    \App\Models\Testimonial::class,
+    \App\Models\Media::class,
+    \App\Models\Category::class,
+    \App\Models\Department::class,
+],
 ];
