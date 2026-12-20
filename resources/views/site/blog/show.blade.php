@@ -5,7 +5,7 @@
 @if ($post->cover)@section('og_image', $post->cover->url)@endif
 @push('jsonld')
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post->title,
-    'datePublished' => $post->published_at->toAtomString(), 'dateModified' => $post->updated_at->toAtomString(),
+    'datePublished' => $post->published_at?->toAtomString(), 'dateModified' => $post->updated_at->toAtomString(),
     'author' => ['@type' => 'Person', 'name' => $post->author?->name ?? 'DIGITIVA'],
     'image' => $post->cover?->url, 'mainEntityOfPage' => url()->current()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
@@ -13,7 +13,7 @@
     <article class="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         <p class="text-sm text-gray-500">
             @if ($post->category)<a class="text-brand-700 underline" href="{{ route('blog.index', ['categorie' => $post->category->slug]) }}">{{ $post->category->name }}</a> · @endif
-            <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('d F Y') }}</time>
+            <time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->translatedFormat('d F Y') ?? __('Brouillon') }}</time>
             @if ($post->author) · {{ __('par :name', ['name' => $post->author->name]) }}@endif
         </p>
         <h1 class="mt-3 text-4xl font-bold tracking-tight">{{ $post->title }}</h1>

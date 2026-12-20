@@ -1,0 +1,8 @@
+{
+    ":count place restante|:count places restantes": ":count place restante|:count places restantes",
+    "{1} :count de vos tâches est en retard|[2,*] :count de vos tâches sont en retard": "{1} :count de vos tâches est en retard|[2,*] :count de vos tâches sont en retard",
+    "{1} :count facture est en retard de paiement|[2,*] :count factures sont en retard de paiement": "{1} :count facture est en retard de paiement|[2,*] :count factures sont en retard de paiement",
+    "{1} :count inscription à valider|[2,*] :count inscriptions à valider": "{1} :count inscription à valider|[2,*] :count inscriptions à valider",
+    "{1} :count nouvelle demande de devis|[2,*] :count nouvelles demandes de devis": "{1} :count nouvelle demande de devis|[2,*] :count nouvelles demandes de devis",
+    "{1} :count projet a dépassé son échéance|[2,*] :count projets ont dépassé leur échéance": "{1} :count projet a dépassé son échéance|[2,*] :count projets ont dépassé leur échéance"
+}

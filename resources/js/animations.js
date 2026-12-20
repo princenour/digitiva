@@ -26,13 +26,49 @@ function heroIntro() {
     gsap.fromTo(lines, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.14, ease: 'power3.out', delay: 0.25, clearProps: 'transform' });
 }
 
+/** Titre du hero : les mots arrivent un à un (le texte reste normal pour les lecteurs d'écran). */
+function titleIntro() {
+    const title = document.querySelector('[data-hero-title]');
+    if (!title) return;
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+        const parts = node.textContent.split(/(\s+)/).map((part) => {
+            if (!part.trim()) return document.createTextNode(part);
+            const span = document.createElement('span');
+            span.className = 'inline-block';
+            span.dataset.word = '';
+            span.textContent = part;
+            return span;
+        });
+        node.replaceWith(...parts);
+    });
+    gsap.from($$('[data-word]', title), { opacity: 0, yPercent: 60, rotate: 4, filter: 'blur(10px)', duration: 0.8, stagger: 0.07, ease: 'power3.out', delay: 0.35, clearProps: 'all' });
+}
+
+/** Boutons « magnétiques » : ils suivent légèrement la souris. */
+function magnetic() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    $$('[data-magnetic]').forEach((el) => {
+        const x = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' });
+        const y = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' });
+        el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            x((e.clientX - r.left - r.width / 2) * 0.2);
+            y((e.clientY - r.top - r.height / 2) * 0.3);
+        });
+        el.addEventListener('pointerleave', () => { x(0); y(0); });
+    });
+}
+
 /** Apparition progressive au défilement. */
 function reveals() {
     ScrollTrigger.batch('[data-reveal]', {
         start: 'top 90%',
         once: true,
         onEnter: (batch) => gsap.to(batch, {
-            opacity: 1, y: 0, duration: 0.7, stagger: 0.09, ease: 'power2.out', overwrite: true,
+            opacity: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.09, ease: 'power2.out', overwrite: true,
             onComplete: () => batch.forEach((el) => { el.classList.add('is-revealed'); gsap.set(el, { clearProps: 'transform,opacity' }); }),
         }),
     });
@@ -134,6 +170,8 @@ export function initAnimations() {
 
     logoIntro();
     heroIntro();
+    titleIntro();
+    magnetic();
     reveals();
     parallax();
     adaptiveHeader();

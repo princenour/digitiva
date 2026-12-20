@@ -1,9 +1,9 @@
 @extends('layouts.admin')
-@section('title', __('Médias'))
+@section('title', __('Médiathèque'))
 @section('content')
-    <h1 class="mb-6 text-2xl font-bold">{{ __('Médias') }}</h1>
+    <x-admin.page-header :title="__('Médiathèque')" :description="__('Images utilisées sur le site. Pensez au texte alternatif pour l\'accessibilité.')" :crumbs="[[__('Médiathèque'), null]]" />
 
-    @if ($errors->any())<p role="alert" class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{{ $errors->first() }}</p>@endif
+    @if ($errors->any())<x-admin.alert type="error">{{ $errors->first() }}</x-admin.alert>@endif
 
     <form method="POST" action="{{ route('admin.media.store') }}" enctype="multipart/form-data" class="card mb-6 grid gap-4 sm:grid-cols-3">
         @csrf
@@ -35,13 +35,13 @@
                     <input id="alt-{{ $m->id }}" name="alt_text" value="{{ $m->alt_text }}" class="input py-1 text-xs" placeholder="{{ __('Alt') }}">
                     <button class="btn btn-ghost px-2 py-1 text-xs">OK</button>
                 </form>
-                <form method="POST" action="{{ route('admin.media.destroy', $m) }}" class="mt-2" onsubmit="return confirm(@js(__('Supprimer ce média ?')))">
+                <form method="POST" action="{{ route('admin.media.destroy', $m) }}" class="mt-2" data-confirm="{{ __('Supprimer ce média ?') }}">
                     @csrf @method('DELETE')
                     <button class="text-xs text-red-700 hover:underline">{{ __('Supprimer') }}</button>
                 </form>
             </li>
         @empty
-            <li class="col-span-full py-10 text-center text-gray-500">{{ __('Aucun média.') }}</li>
+            <li class="card col-span-full"><x-admin.empty-state icon="image" :title="__('Aucun média')" :text="__('Importez des images avec le formulaire ci-dessus.')" /></li>
         @endforelse
     </ul>
     <div class="mt-4">{{ $items->links() }}</div>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Enrollment;
+use App\Services\CalendarService;
 use App\Models\Post;
 use App\Models\QuoteRequest;
 use App\Models\User;
@@ -11,26 +12,35 @@ use Illuminate\Support\Collection;
 
 class DashboardService
 {
-    /** Cartes de statistiques visibles selon les permissions (et le périmètre) de l'utilisateur. */
+    /**
+     * Indicateurs réels, limités aux permissions et au périmètre (département) de l'utilisateur.
+     * Un indicateur « filtré » (publié, en attente) affiche aussi le total en complément.
+     */
     public function stats(User $user): array
     {
         $cards = [
-            ['membres', 'Membres', 'members.manage'],
-            ['services', 'Services', 'services.manage'],
-            ['realisations', 'Projets', 'projects.manage'],
-            ['articles', 'Articles', 'posts.manage'],
-            ['inscriptions', 'Inscriptions', 'enrollments.manage'],
-            ['devis', 'Demandes de devis', 'quotes.manage'],
+            ['services', 'Services', 'services.manage', 'briefcase', null],
+            ['realisations', 'Réalisations publiées', 'projects.manage', 'layout', fn ($q) => $q->published()],
+            ['articles', 'Articles publiés', 'posts.manage', 'file', fn ($q) => $q->published()],
+            ['membres', 'Membres', 'members.manage', 'users', null],
+            ['formations', 'Formations', 'courses.manage', 'graduation', null],
+            ['devis', 'Devis en attente', 'quotes.manage', 'inbox', fn ($q) => $q->where('status', 'new')],
         ];
         $out = [];
 
-        foreach ($cards as [$key, $label, $perm]) {
+        foreach ($cards as [$key, $label, $perm, $icon, $filter]) {
             if (! $user->hasPermission($perm)) {
                 continue;
             }
             $resource = app('admin.resources')->get($key);
-            $count = $resource->scope($resource->model()::query(), $user)->count();
-            $out[] = ['key' => $key, 'label' => __($label), 'count' => $count];
+            $base = fn () => $resource->scope($resource->model()::query(), $user);
+            $count = $filter ? $filter($base())->count() : $base()->count();
+
+            $out[] = [
+                'key' => $key, 'label' => __($label), 'icon' => $icon, 'count' => $count,
+                'total' => $filter ? $base()->count() : null,
+                'url' => $key === 'devis' ? route('admin.resource.index', ['resource' => 'devis', 'status' => 'new']) : route('admin.resource.index', $key),
+            ];
         }
 
         return $out;
@@ -40,9 +50,9 @@ class DashboardService
      * Demandes de devis et inscriptions des 6 derniers mois.
      * Regroupement fait en PHP : aucune fonction de date SQL propre à un moteur.
      */
-    public function monthlySeries(User $user): array
+    public function monthlySeries(User $user, int $n = 6): array
     {
-        $months = collect(range(5, 0))->map(fn ($i) => Carbon::now()->startOfMonth()->subMonths($i));
+        $months = collect(range($n - 1, 0))->map(fn ($i) => Carbon::now()->startOfMonth()->subMonths($i));
         $from = $months->first();
 
         $group = fn (Collection $dates) => $months->map(
@@ -59,6 +69,44 @@ class DashboardService
             'quotes' => $group($quotes),
             'enrollments' => $group($enrollments),
         ];
+    }
+
+    /** Panneaux métier (chacun n'apparaît que si l'utilisateur a le droit de voir les données). */
+    public function panels(User $user): array
+    {
+        $res = app('admin.resources');
+        $p = [];
+
+        if ($user->hasPermission('agency_projects.manage')) {
+            $p['projects'] = $res->get('projets')->scope(\App\Models\AgencyProject::query(), $user)->get()->groupBy(fn ($x) => $x->status->label())->map->count();
+        }
+        if ($user->hasPermission('tasks.manage')) {
+            $mine = \App\Models\Task::where('assignee_id', $user->id);
+            $p['tasks'] = [
+                'todo' => (clone $mine)->where('status', 'todo')->count(),
+                'doing' => (clone $mine)->whereIn('status', ['in_progress', 'review'])->count(),
+                'late' => (clone $mine)->where('status', '!=', 'done')->where('due_on', '<', now()->toDateString())->count(),
+            ];
+        }
+        if (array_intersect(['tasks.manage', 'agency_projects.manage', 'invoices.manage', 'quotes.manage'], $user->role?->permissions() ?? []) && $user->hasPermission('dashboard.view')) {
+            $p['deadlines'] = app(CalendarService::class)->events($user, now(), now()->addDays(14))->take(6);
+        }
+        if ($user->hasPermission('quotes.manage')) {
+            $p['quotes'] = $res->get('devis')->scope(QuoteRequest::query(), $user)->latest()->limit(5)->get();
+        }
+        if ($user->hasPermission('finance.view')) {
+            $from = now()->startOfMonth()->toDateString();
+            $p['revenue'] = [
+                'received' => (float) \App\Models\Payment::whereDate('paid_on', '>=', $from)->sum('amount'),
+                'outstanding' => (float) \App\Models\Invoice::where('status', 'sent')->withSum('payments', 'amount')->get()->sum(fn ($i) => max(0, $i->amount - $i->payments_sum_amount)),
+                'overdue' => \App\Models\Invoice::overdue()->count(),
+            ];
+        }
+        if ($user->hasPermission('activity.view')) {
+            $p['team'] = \App\Models\ActivityLog::with('user')->latest('created_at')->limit(6)->get();
+        }
+
+        return $p;
     }
 
     /** Fil d'activité fusionné (devis, inscriptions, articles). */

@@ -2,17 +2,28 @@
     $name = $field['name'];
     $type = $field['type'];
     $id = 'f_'.$name;
-    $raw = old($name, $model?->{$name} ?? null);
+    $raw = old($name, $model?->{$name} ?? ($field['default'] ?? null));
     if (is_object($raw) && isset($raw->value)) { $raw = $raw->value; }
     if ($raw instanceof \Carbon\CarbonInterface) { $raw = $raw->format($type === 'date' ? 'Y-m-d' : 'Y-m-d\TH:i'); }
     $required = collect($field['rules'] ?? [])->contains(fn ($rule) => $rule === 'required');
     $readonly = ! empty($field['readonly']);
     $describedBy = trim(($errors->has($name) ? $id.'-error ' : '').(! empty($field['help']) ? $id.'-help' : ''));
-    $attrs = ($required ? ' required' : '').($readonly ? ' readonly' : '').($errors->has($name) ? ' aria-invalid="true"' : '').($describedBy ? ' aria-describedby="'.$describedBy.'"' : '');
+    $extra = collect($field['attrs'] ?? [])->map(fn ($v, $k) => $k.'="'.e($v).'"')->implode(' ');
+    $attrs = $extra.($required ? ' required' : '').($readonly ? ' readonly' : '').($errors->has($name) ? ' aria-invalid="true"' : '').($describedBy ? ' aria-describedby="'.$describedBy.'"' : '');
 @endphp
 
 <div>
-    @if ($type === 'checkbox')
+    @if ($type === 'checkboxes')
+        @php $checked = collect(old($name, $model ? $model->{$name}->pluck('id')->all() : []))->map(fn ($v) => (string) $v)->all(); @endphp
+        <fieldset>
+            <legend class="label">{{ $field['label'] }}</legend>
+            <div class="grid gap-1 sm:grid-cols-2">
+                @foreach ($field['options'] as $value => $text)
+                    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="{{ $name }}[]" value="{{ $value }}" class="rounded border-gray-300 text-brand-700" @checked(in_array((string) $value, $checked, true))> {{ $text }}</label>
+                @endforeach
+            </div>
+        </fieldset>
+    @elseif ($type === 'checkbox')
         <label class="flex items-center gap-2 text-sm">
             <input type="checkbox" id="{{ $id }}" name="{{ $name }}" value="1" class="rounded border-gray-300 text-brand-700" @checked((bool) $raw)>
             {{ $field['label'] }}
@@ -41,6 +52,10 @@
                 <input id="{{ $id }}" name="{{ $name }}" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="input" {!! $attrs !!}>
                 <label for="{{ $id }}_alt" class="label mt-2">{{ __('Texte alternatif de l\'image') }}</label>
                 <input id="{{ $id }}_alt" name="{{ $name }}_alt" type="text" maxlength="255" value="{{ old($name.'_alt', $current?->alt_text) }}" class="input">
+                @break
+            @case('file')
+                @if ($model?->original_name)<p class="mb-2 text-sm text-gray-700">{{ __('Fichier actuel :') }} <strong>{{ $model->original_name }}</strong> ({{ $model->sizeForHumans() }})</p>@endif
+                <input id="{{ $id }}" name="{{ $name }}" type="file" accept="{{ $field['accept'] ?? '' }}" class="input" {!! $attrs !!}>
                 @break
             @case('password')
                 <input id="{{ $id }}" name="{{ $name }}" type="password" autocomplete="new-password" class="input" {!! $attrs !!}>

@@ -48,7 +48,7 @@
                 </ul>
             </div>
             <div class="card bg-brand-800 text-white">
-                <h2 class="font-semibold text-gold">{{ __('Et ensuite ?') }}</h2>
+                <h2 class="font-semibold text-accent">{{ __('Et ensuite ?') }}</h2>
                 <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-white/80">
                     <li>{{ __('Vous recevez une confirmation par e-mail.') }}</li>
                     <li>{{ __('Un responsable de département analyse votre besoin.') }}</li>

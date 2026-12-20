@@ -17,7 +17,7 @@
             <dl class="card sticky top-24 space-y-3 text-sm">
                 @if ($project->show_client && $project->client_name)<div><dt class="text-gray-500">{{ __('Client') }}</dt><dd class="font-medium">{{ $project->client_name }}</dd></div>@endif
                 @if ($project->service)<div><dt class="text-gray-500">{{ __('Service') }}</dt><dd><a class="text-brand-700 underline" href="{{ route('services.show', $project->service) }}">{{ $project->service->title }}</a></dd></div>@endif
-                <div><dt class="text-gray-500">{{ __('Publié le') }}</dt><dd>{{ $project->published_at->translatedFormat('d F Y') }}</dd></div>
+                <div><dt class="text-gray-500">{{ __('Publié le') }}</dt><dd>{{ $project->published_at?->translatedFormat('d F Y') ?? __('Non publié') }}</dd></div>
                 @if ($project->technologyList())<div><dt class="text-gray-500">{{ __('Technologies') }}</dt><dd class="mt-1 flex flex-wrap gap-1">@foreach ($project->technologyList() as $t)<span class="badge">{{ $t }}</span>@endforeach</dd></div>@endif
                 @if ($project->project_url)<a href="{{ $project->project_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full">{{ __('Voir le projet') }}<span class="sr-only"> ({{ __('nouvel onglet') }})</span></a>@endif
             </dl>

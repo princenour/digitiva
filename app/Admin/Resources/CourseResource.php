@@ -23,7 +23,7 @@ class CourseResource extends Resource
             ['label' => __('Niveau'), 'value' => fn ($m) => $m->level->label(), 'badge' => true],
             ['label' => __('Début'), 'value' => fn ($m) => $m->starts_at?->format('d/m/Y')],
             ['label' => __('Places'), 'value' => fn ($m) => $m->takenSeats().' / '.$m->seats],
-            ['label' => __('Inscriptions'), 'value' => fn ($m) => $m->is_open ? __('Ouvertes') : __('Fermées'), 'badge' => true],
+            ['label' => __('Inscriptions'), 'value' => fn ($m) => $m->is_open ? __('Ouvertes') : __('Fermées'), 'badge' => true, 'tone' => fn ($m) => $m->is_open ? 'success' : 'neutral'],
         ];
     }
 

@@ -37,6 +37,8 @@ class MediaController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        \App\Services\ActivityLogger::log('created', null, __(':n média(s) importé(s)', ['n' => count($request->file('files'))]), __('Médiathèque'));
+
         return back()->with('success', __('Médias importés.'));
     }
 
@@ -49,6 +51,7 @@ class MediaController extends Controller
 
     public function destroy(Media $media): RedirectResponse
     {
+        \App\Services\ActivityLogger::log('deleted', null, __('Média supprimé : :n', ['n' => $media->original_name]), $media->original_name);
         $media->delete(); // les FK *_media_id passent à NULL (nullOnDelete)
 
         return back()->with('success', __('Média supprimé.'));

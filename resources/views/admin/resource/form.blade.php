@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 @section('title', ($model ? __('Modifier') : __('Ajouter')).' — '.$r->singular())
 @section('content')
-    <h1 class="mb-6 text-2xl font-bold">{{ $model ? __('Modifier') : __('Ajouter') }} : {{ $r->singular() }}</h1>
+    <x-admin.page-header :title="($model ? __('Modifier') : __('Ajouter')).' : '.$r->singular()"
+        :description="__('Les champs marqués d\'une étoile (*) sont obligatoires.')"
+        :crumbs="[[$r->label(), route('admin.resource.index', $r->key)], [$model ? __('Modifier') : __('Ajouter'), null]]" />
 
     @if ($errors->any())
-        <div role="alert" class="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
-            {{ __('Le formulaire contient des erreurs, merci de les corriger.') }}
-        </div>
+        <x-admin.alert type="error">{{ __('Le formulaire contient des erreurs, merci de les corriger.') }}</x-admin.alert>
     @endif
 
     <form method="POST" enctype="multipart/form-data" class="card max-w-3xl space-y-5"
@@ -18,7 +18,7 @@
             @include('admin.resource.field', ['field' => $field, 'model' => $model, 'r' => $r])
         @endforeach
 
-        <div class="flex gap-3 border-t border-brand-100 pt-4">
+        <div class="flex flex-wrap gap-3 border-t border-brand-100 pt-4">
             <button class="btn btn-primary">{{ __('Enregistrer') }}</button>
             <a href="{{ route('admin.resource.index', $r->key) }}" class="btn btn-ghost">{{ __('Annuler') }}</a>
         </div>

@@ -4,11 +4,17 @@ namespace App\Enums;
 
 enum PostStatus: string
 {
-    case Draft = 'draft';
-    case Published = 'published';
+    use Labelled;
 
-    public function label(): string
+    public const LANG = 'post_status';
+
+    case Draft = 'draft';
+    case InReview = 'in_review';
+    case Published = 'published';
+    case Archived = 'archived';
+
+    public function tone(): string
     {
-        return __('enums.post_status.'.$this->value);
+        return ['in_review' => 'info', 'published' => 'success'][$this->value] ?? 'neutral';
     }
 }

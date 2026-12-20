@@ -20,6 +20,17 @@ class PostResource extends Resource
     public function singular(): string { return __('article'); }
     public function permission(): string { return 'posts.manage'; }
     public function with(): array { return ['author', 'category']; }
+    public function detailView(): ?string { return 'admin.details.preview'; }
+
+    /** Seuls les utilisateurs ayant `posts.publish` peuvent passer un article en « Publié ». */
+    private function allowedStatuses(?Model $m): array
+    {
+        $can = auth()->user()?->hasPermission('posts.publish');
+
+        return collect(PostStatus::cases())
+            ->filter(fn ($s) => $can || $s !== PostStatus::Published || $m?->status === PostStatus::Published)
+            ->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all();
+    }
 
     public function columns(): array
     {
@@ -27,7 +38,7 @@ class PostResource extends Resource
             ['label' => __('Titre'), 'value' => fn ($m) => $m->title],
             ['label' => __('Catégorie'), 'value' => fn ($m) => $m->category?->name],
             ['label' => __('Auteur'), 'value' => fn ($m) => $m->author?->name],
-            ['label' => __('Statut'), 'value' => fn ($m) => $m->status->label(), 'badge' => true],
+            ['label' => __('Statut'), 'value' => fn ($m) => $m->status->label(), 'badge' => true, 'tone' => fn ($m) => $m->status->value === 'published' ? 'success' : 'neutral'],
             ['label' => __('Publié le'), 'value' => fn ($m) => $m->published_at?->format('d/m/Y')],
         ];
     }
@@ -53,8 +64,8 @@ class PostResource extends Resource
             ['name' => 'cover_media_id', 'label' => __('Image de couverture'), 'type' => 'image', 'relation' => 'cover', 'rules' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096']],
             ['name' => 'excerpt', 'label' => __('Extrait'), 'type' => 'textarea', 'rows' => 3, 'rules' => ['nullable', 'string', 'max:500']],
             ['name' => 'body', 'label' => __('Contenu'), 'type' => 'textarea', 'rows' => 14, 'rules' => ['required', 'string']],
-            ['name' => 'status', 'label' => __('Statut'), 'type' => 'select',
-                'options' => collect(PostStatus::cases())->mapWithKeys(fn ($s) => [$s->value => $s->label()])->all(), 'rules' => ['required', Rule::enum(PostStatus::class)]],
+            ['name' => 'status', 'label' => __('Statut'), 'type' => 'select', 'help' => auth()->user()?->hasPermission('posts.publish') ? null : __('La publication nécessite une validation : passez l\'article en « En relecture ».'),
+                'options' => $this->allowedStatuses($m), 'rules' => ['required', Rule::in(array_keys($this->allowedStatuses($m)))]],
             ['name' => 'published_at', 'label' => __('Date de publication'), 'type' => 'datetime', 'help' => __('Une date future programme la publication.'), 'rules' => ['nullable', 'date']],
         ];
     }

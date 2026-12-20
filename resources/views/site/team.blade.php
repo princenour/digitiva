@@ -6,7 +6,7 @@
     <div class="mx-auto max-w-7xl space-y-16 px-4 py-16 sm:px-6">
         @forelse ($departments as $department)
             <section aria-labelledby="dep-{{ $department->id }}">
-                <h2 id="dep-{{ $department->id }}" class="text-2xl font-bold">{{ $department->name }}<span class="text-gold">.</span></h2>
+                <h2 id="dep-{{ $department->id }}" class="text-2xl font-bold">{{ $department->name }}<span class="text-accent">.</span></h2>
                 @if ($department->description)<p class="mt-1 max-w-2xl text-gray-600">{{ $department->description }}</p>@endif
                 <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($department->members as $member) @include('partials.member-card', ['member' => $member, 'showBio' => true]) @endforeach

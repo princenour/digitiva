@@ -62,7 +62,11 @@ class HardeningTest extends TestCase
     }
 
     public function test_backup_command_refuses_unsupported_driver(): void
-    {
-        $this->artisan('app:backup')->assertFailed(); // SQLite en test
+{
+    if (config('database.default') !== 'sqlite') {
+        $this->markTestSkipped('Ce test suppose une base SQLite.');
     }
+
+    $this->artisan('app:backup')->assertFailed(); // SQLite en test
+}
 }

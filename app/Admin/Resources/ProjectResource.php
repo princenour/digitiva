@@ -17,6 +17,7 @@ class ProjectResource extends Resource
     public function model(): string { return Project::class; }
     public function label(): string { return __('Réalisations'); }
     public function singular(): string { return __('réalisation'); }
+    public function detailView(): ?string { return 'admin.details.preview'; }
     public function permission(): string { return 'projects.manage'; }
     public function with(): array { return ['service', 'category']; }
 

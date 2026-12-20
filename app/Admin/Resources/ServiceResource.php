@@ -30,7 +30,7 @@ class ServiceResource extends Resource
             ['label' => __('Titre'), 'value' => fn ($m) => $m->title],
             ['label' => __('Département'), 'value' => fn ($m) => $m->department?->name],
             ['label' => __('Tarif'), 'value' => fn ($m) => $m->price_info],
-            ['label' => __('Statut'), 'value' => fn ($m) => $m->is_published ? __('Publié') : __('Masqué'), 'badge' => true],
+            ['label' => __('Statut'), 'value' => fn ($m) => $m->is_published ? __('Publié') : __('Masqué'), 'badge' => true, 'tone' => fn ($m) => $m->is_published ? 'success' : 'neutral'],
         ];
     }
 

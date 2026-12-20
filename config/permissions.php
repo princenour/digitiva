@@ -24,6 +24,19 @@ return [
         'media.manage',
         'settings.manage',
         'testimonials.manage',
+        'clients.manage',
+        'agency_projects.manage',
+        'tasks.manage',
+        'documents.manage',
+        'invoices.manage',
+        'payments.manage',
+        'expenses.manage',
+        'finance.view',
+        'reports.view',
+        'analytics.view',
+        'activity.view',
+        'posts.publish',
+        'site.manage',
     ],
 
     'roles' => [
@@ -34,12 +47,14 @@ return [
             'services.manage', 'categories.manage', 'posts.manage', 'projects.manage',
             'courses.manage', 'enrollments.manage', 'quotes.manage', 'media.manage',
             'settings.manage', 'testimonials.manage',
+            'clients.manage', 'agency_projects.manage', 'tasks.manage', 'documents.manage', 'invoices.manage', 'payments.manage', 'expenses.manage', 'finance.view', 'reports.view', 'analytics.view', 'activity.view', 'posts.publish', 'site.manage',
         ],
 
         // Limité à son département (voir Policies / scope departmentScoped).
         RoleSlug::DepartmentManager->value => [
             'dashboard.view', 'members.manage', 'services.manage', 'projects.manage',
             'quotes.manage', 'enrollments.manage', 'media.manage',
+            'agency_projects.manage', 'tasks.manage',
         ],
 
         RoleSlug::ContentEditor->value => [

@@ -7,5 +7,6 @@
         @if ($project->technologyList())
             <ul class="mt-3 flex flex-wrap gap-1" aria-label="{{ __('Technologies') }}">@foreach (array_slice($project->technologyList(), 0, 4) as $t)<li class="rounded bg-cream px-2 py-0.5 text-xs text-gray-700">{{ $t }}</li>@endforeach</ul>
         @endif
+        <span class="card-more">{{ __('Découvrir') }} <span aria-hidden="true">→</span></span>
     </div>
 </a>
