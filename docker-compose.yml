@@ -1,0 +1,48 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8000"
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
+    environment:
+      APP_ENV: local
+      APP_URL: http://localhost:8080
+      APP_LOCALE: fr
+      APP_FAKER_LOCALE: fr_FR
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: digitiva
+      DB_USERNAME: digitiva
+      DB_PASSWORD: secret
+      MAIL_MAILER: log
+      ADMIN_EMAIL: admin@digitiva.test
+      ADMIN_PASSWORD: "ChangeMoi!2026"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: digitiva
+      MYSQL_USER: digitiva
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
+    ports:
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-prootsecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  vendor:
+  node_modules:
+  dbdata:
