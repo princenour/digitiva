@@ -5,7 +5,7 @@ cd /var/www/html
 [ -f .env ] || cp .env.example .env
 
 composer install --no-interaction --prefer-dist
-npm install
+npm ci
 npm run build
 
 grep -q '^APP_KEY=base64' .env || php artisan key:generate --force
