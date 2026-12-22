@@ -55,7 +55,7 @@ class PostResource extends Resource
 
     public function fields(?Model $m): array
     {
-        return [
+        return $this->withEnglish([
             ['name' => 'title', 'label' => __('Titre'), 'type' => 'text', 'rules' => ['required', 'string', 'max:255']],
             ['name' => 'slug', 'label' => __('URL (slug)'), 'type' => 'text', 'help' => __('Laisser vide pour générer automatiquement.'),
                 'rules' => ['nullable', 'alpha_dash', 'max:255', Rule::unique('posts', 'slug')->ignore($m?->id)]],
@@ -67,7 +67,7 @@ class PostResource extends Resource
             ['name' => 'status', 'label' => __('Statut'), 'type' => 'select', 'help' => auth()->user()?->hasPermission('posts.publish') ? null : __('La publication nécessite une validation : passez l\'article en « En relecture ».'),
                 'options' => $this->allowedStatuses($m), 'rules' => ['required', Rule::in(array_keys($this->allowedStatuses($m)))]],
             ['name' => 'published_at', 'label' => __('Date de publication'), 'type' => 'datetime', 'help' => __('Une date future programme la publication.'), 'rules' => ['nullable', 'date']],
-        ];
+        ]);
     }
 
     public function prepare(array $data, ?Model $m, Request $r): array

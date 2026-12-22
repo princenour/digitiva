@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             DepartmentSeeder::class,
             AdminUserSeeder::class,
             ContentSeeder::class,
+            EnglishContentSeeder::class,
         ]);
     }
 }

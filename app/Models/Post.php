@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Post extends Model
 {
+    use \App\Concerns\Translatable;
     use ClearsPublicCache, HasMedia, HasSlug, Searchable;
 
     protected array $searchable = ['title', 'excerpt', 'body'];

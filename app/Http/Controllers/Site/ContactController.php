@@ -14,7 +14,7 @@ class ContactController extends Controller
 {
     public function create(Request $request): View
     {
-        $services = Service::published()->orderBy('sort_order')->get(['id', 'title', 'slug']);
+        $services = Service::published()->orderBy('sort_order')->get(['id', 'title', 'title_en', 'slug']);
 
         return view('site.contact', [
             'services' => $services,

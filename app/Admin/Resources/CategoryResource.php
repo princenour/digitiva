@@ -37,13 +37,13 @@ class CategoryResource extends Resource
     {
         $type = request()->input('type', $m?->type?->value);
 
-        return [
+        return $this->withEnglish([
             ['name' => 'name', 'label' => __('Nom'), 'type' => 'text', 'rules' => ['required', 'max:120']],
             ['name' => 'type', 'label' => __('Type'), 'type' => 'select',
                 'options' => collect(CategoryType::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()])->all(), 'rules' => ['required', Rule::enum(CategoryType::class)]],
             ['name' => 'slug', 'label' => __('URL (slug)'), 'type' => 'text', 'help' => __('Laisser vide pour générer automatiquement.'),
                 'rules' => ['nullable', 'alpha_dash', 'max:120', Rule::unique('categories', 'slug')->where('type', $type)->ignore($m?->id)]],
-        ];
+        ]);
     }
 
     public function canDelete(Model $m, \App\Models\User $u): bool

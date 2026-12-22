@@ -27,13 +27,13 @@ class TestimonialResource extends Resource
 
     public function fields(?Model $m): array
     {
-        return [
+        return $this->withEnglish([
             ['name' => 'author_name', 'label' => __('Auteur'), 'type' => 'text', 'rules' => ['required', 'max:150']],
             ['name' => 'author_role', 'label' => __('Fonction / organisation'), 'type' => 'text', 'rules' => ['nullable', 'max:150']],
             ['name' => 'quote', 'label' => __('Témoignage'), 'type' => 'textarea', 'rows' => 4, 'rules' => ['required', 'max:1000']],
             ['name' => 'sort_order', 'label' => __('Ordre d\'affichage'), 'type' => 'number', 'rules' => ['nullable', 'integer', 'min:0', 'max:65000']],
             ['name' => 'is_published', 'label' => __('Publier (avec l\'accord de l\'auteur)'), 'type' => 'checkbox', 'rules' => ['boolean']],
-        ];
+        ]);
     }
 
     public function prepare(array $data, ?Model $m, Request $r): array

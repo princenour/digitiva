@@ -52,7 +52,7 @@ class ServiceResource extends Resource
             $deps = array_intersect_key($deps, [$user->department_id => 1]);
         }
 
-        return [
+        return $this->withEnglish([
             ['name' => 'title', 'label' => __('Titre'), 'type' => 'text', 'rules' => ['required', 'max:255']],
             ['name' => 'slug', 'label' => __('URL (slug)'), 'type' => 'text', 'help' => __('Laisser vide pour générer automatiquement.'),
                 'rules' => ['nullable', 'alpha_dash', 'max:255', Rule::unique('services', 'slug')->ignore($m?->id)]],
@@ -68,7 +68,7 @@ class ServiceResource extends Resource
             ['name' => 'price_info', 'label' => __('Indication tarifaire'), 'type' => 'text', 'rules' => ['nullable', 'max:255']],
             ['name' => 'sort_order', 'label' => __('Ordre d\'affichage'), 'type' => 'number', 'rules' => ['nullable', 'integer', 'min:0', 'max:65000']],
             ['name' => 'is_published', 'label' => __('Publier sur le site'), 'type' => 'checkbox', 'rules' => ['boolean']],
-        ];
+        ]);
     }
 
     public function prepare(array $data, ?Model $m, Request $r): array

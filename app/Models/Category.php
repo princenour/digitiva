@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
+    use \App\Concerns\Translatable;
     use ClearsPublicCache, HasSlug, Searchable;
 
     protected string $slugSource = 'name';

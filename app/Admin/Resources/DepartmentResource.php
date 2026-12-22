@@ -27,13 +27,13 @@ class DepartmentResource extends Resource
 
     public function fields(?Model $m): array
     {
-        return [
+        return $this->withEnglish([
             ['name' => 'name', 'label' => __('Nom'), 'type' => 'text', 'rules' => ['required', 'max:150']],
             ['name' => 'slug', 'label' => __('URL (slug)'), 'type' => 'text', 'help' => __('Laisser vide pour générer automatiquement.'),
                 'rules' => ['nullable', 'alpha_dash', 'max:150', Rule::unique('departments', 'slug')->ignore($m?->id)]],
             ['name' => 'description', 'label' => __('Description'), 'type' => 'textarea', 'rows' => 3, 'rules' => ['nullable', 'max:2000']],
             ['name' => 'sort_order', 'label' => __('Ordre d\'affichage'), 'type' => 'number', 'rules' => ['nullable', 'integer', 'min:0', 'max:65000']],
-        ];
+        ]);
     }
 
     public function prepare(array $data, ?Model $m, \Illuminate\Http\Request $r): array

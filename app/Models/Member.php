@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Member extends Model
 {
+    use \App\Concerns\Translatable;
     use ClearsPublicCache, Searchable;
 
     protected array $searchable = ['full_name', 'job_title'];
