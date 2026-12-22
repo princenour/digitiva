@@ -1,14 +1,14 @@
 @php
     $siteName = \App\Models\Setting::get('site_name', 'DIGITIVA');
-    $metaTitle = trim($__env->yieldContent('title')) ? $__env->yieldContent('title').' — '.$siteName : $siteName.' — '.__('Junior Entreprise numérique');
-    $metaDesc = trim($__env->yieldContent('description')) ?: \App\Models\Setting::get('seo_description') ?: __('DIGITIVA, Junior Entreprise : développement web et logiciel, design, communication digitale, marketing et formations.');
+    $metaTitle = trim($__env->yieldContent('title')) ? $__env->yieldContent('title').' — '.$siteName : $siteName.' — '.__('Solutions numériques');
+    $metaDesc = trim($__env->yieldContent('description')) ?: \App\Models\Setting::get('seo_description') ?: __('DIGITIVA : développement web et logiciel, design, communication digitale, marketing et formations.');
     $ogImage = trim($__env->yieldContent('og_image')) ?: asset('images/og-default.png');
     $nav = [
         ['home', __('Accueil')], ['services.index', __('Services')], ['projects.index', __('Réalisations')],
         ['blog.index', __('Blog')], ['academy.index', 'Academy'], ['team', __('Équipe')], ['contact', __('Contact')],
     ];
     // Dans un bloc @php : Blade ne confond pas la clé « @context » avec une directive.
-    $jsonLd = json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $siteName, 'url' => url('/'),
+    $jsonLd = json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => $siteName, 'url' => url('/'), 'logo' => asset('images/logo.svg'),
         'email' => \App\Models\Setting::get('contact_email'), 'address' => \App\Models\Setting::get('contact_address')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
 @endphp
 <!DOCTYPE html>
@@ -17,6 +17,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @if (!empty($preview))<meta name="robots" content="noindex, nofollow">@endif
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDesc), 160) }}">
     <link rel="canonical" href="{{ url()->current() }}">
@@ -56,9 +58,8 @@
 
 <header class="sticky top-0 z-50 border-b border-white/10 bg-brand-800/95 text-white backdrop-blur" data-site-header>
     <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <a href="{{ route('home') }}" class="flex flex-col leading-none" aria-label="{{ $siteName }} — {{ __('Accueil') }}">
-            <span class="text-[9px] font-semibold uppercase tracking-[0.3em] text-accent">Junior Entreprise</span>
-            <span class="text-xl font-bold tracking-wide" data-logo-text>DIGITIVA</span>
+        <a href="{{ route('home') }}" class="inline-flex shrink-0" aria-label="{{ $siteName }} — {{ __('Accueil') }}">
+            <img src="{{ asset('images/logo-clair.svg') }}" alt="DIGITIVA" width="170" height="58" class="h-11 w-auto">
         </a>
 
         <nav class="relative hidden items-center gap-1 lg:flex" aria-label="{{ __('Navigation principale') }}" data-nav>
@@ -100,9 +101,9 @@
 <footer class="bg-brand-800 text-white/80">
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div class="md:col-span-2">
-            <p class="text-2xl font-bold text-white">DIGITIVA</p>
+            <p class="mb-3"><img src="{{ asset('images/logo-clair.svg') }}" alt="DIGITIVA" class="h-14 w-auto"></p>
             <p class="text-xs uppercase tracking-[0.3em] text-accent">{{ \App\Models\Setting::get('site_tagline', 'Build your future') }}</p>
-            <p class="mt-4 max-w-md text-sm">{{ \App\Models\Setting::get('footer_text') ?: __('Junior Entreprise au service des organisations : conception web, logiciels, design, communication et formation.') }}</p>
+            <p class="mt-4 max-w-md text-sm">{{ \App\Models\Setting::get('footer_text') ?: __('Au service des organisations : conception web, logiciels, design, communication et formation.') }}</p>
         </div>
         <div>
             <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-white">{{ __('Navigation') }}</h2>

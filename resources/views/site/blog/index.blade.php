@@ -2,7 +2,7 @@
 @section('title', __('Blog et actualités'))
 @section('description', __('Actualités de DIGITIVA, conseils numériques et retours d\'expérience.'))
 @section('content')
-    @include('partials.page-head', ['title' => __('Blog & actualités'), 'lead' => __('Conseils, retours d\'expérience et vie de la Junior Entreprise.')])
+    @include('partials.page-head', ['title' => __('Blog & actualités'), 'lead' => __('Conseils, retours d\'expérience et vie de DIGITIVA.')])
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="{{ __('Filtrer par catégorie') }}" class="flex flex-wrap gap-2">

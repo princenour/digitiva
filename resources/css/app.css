@@ -93,6 +93,9 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 }
 
 /* ===== Design : hero ===== */
+.hero-logo { position: absolute; top: 1.5rem; left: 50%; width: 9rem; height: 9rem; padding: 1.1rem; border-radius: 50%; background: radial-gradient(closest-side, #f6f5ef 60%, transparent); transform: translateX(-50%); }
+@media (min-width: 1024px) { .hero-logo { top: 50%; left: 74%; width: 16rem; height: 16rem; padding: 2rem; transform: translate(-50%, -50%); } }
+[data-hero-3d][data-ready] .hero-logo { display: none; }
 .hero-bg { background: linear-gradient(135deg, var(--color-brand-800) 25%, var(--color-brand-700)); overflow: hidden; }
 .hero-bg::before, .hero-bg::after { content: ''; position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(20px); }
 .hero-bg::before { top: -25vmax; right: -10vmax; background: radial-gradient(closest-side, rgb(201 221 114 / .2), transparent); }

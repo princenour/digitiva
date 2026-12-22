@@ -1,4 +1,4 @@
-# DIGITIVA — site web de la Junior Entreprise
+# DIGITIVA — site web
 
 Site vitrine + back-office, Laravel 13 / PHP 8.3, Blade + Tailwind CSS 4 + Alpine.js, animations GSAP et Three.js.
 MySQL/MariaDB en local (WampServer), PostgreSQL en production — **même code, seul `.env` change**.

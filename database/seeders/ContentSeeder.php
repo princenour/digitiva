@@ -60,7 +60,7 @@ class ContentSeeder extends Seeder
         ]);
 
         Post::updateOrCreate(['slug' => 'bienvenue-chez-digitiva'], [
-            'title' => 'Bienvenue chez DIGITIVA', 'excerpt' => 'Notre Junior Entreprise ouvre son nouveau site.',
+            'title' => 'Bienvenue chez DIGITIVA', 'excerpt' => 'DIGITIVA ouvre son nouveau site.',
             'body' => 'DIGITIVA accompagne les organisations dans leurs projets numériques.',
             'category_id' => $postCat->id, 'author_id' => User::query()->value('id'),
             'status' => 'published', 'published_at' => now(),

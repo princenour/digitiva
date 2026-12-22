@@ -4,14 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     <title>@yield('title') — {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-cream" data-admin>
     <main id="main" class="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
         <div class="mb-8 text-center">
-            <span class="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-800 font-display text-2xl font-bold text-accent" aria-hidden="true">D</span>
-            <h1 class="font-display text-3xl font-bold text-ink">DIGITIVA</h1>
+            <h1><img src="{{ asset('images/logo.svg') }}" alt="DIGITIVA" class="mx-auto h-32 w-auto"></h1>
             <p class="mt-1 text-xs font-semibold uppercase tracking-[0.3em] text-olive">Build your future</p>
         </div>
         <div class="rounded-2xl border border-brand-100 bg-white p-6 sm:p-8">

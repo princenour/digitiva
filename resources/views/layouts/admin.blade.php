@@ -14,6 +14,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#15291F">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     <title>@yield('title', __('Administration')) — {{ config('app.name') }}</title>
     <script>try { if (localStorage.getItem('digitiva:sidebar') === null ? innerWidth < 1280 : localStorage.getItem('digitiva:sidebar') === '1') document.documentElement.classList.add('sb-collapsed'); } catch (e) {}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -30,8 +32,8 @@
            :class="drawer ? 'translate-x-0 shadow-xl' : '-translate-x-full md:translate-x-0'">
         <div class="flex h-16 shrink-0 items-center gap-3 border-b border-brand-100 px-5">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3" aria-label="DIGITIVA — {{ __('Tableau de bord') }}">
-                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-800 font-display text-lg font-bold text-accent" aria-hidden="true">D</span>
-                <span class="adm-label leading-none"><span class="block font-display text-lg font-bold text-ink">DIGITIVA</span><span class="block text-[10px] font-semibold uppercase tracking-[0.25em] text-olive">{{ __('Administration') }}</span></span>
+                <img src="{{ asset('favicon.svg') }}" alt="" class="h-9 w-9 shrink-0 rounded-xl border border-brand-100">
+                <span class="adm-label leading-none"><img src="{{ asset('images/logo-horizontal.svg') }}" alt="DIGITIVA" class="h-7 w-auto"><span class="mt-1 block text-[10px] font-semibold uppercase tracking-[0.25em] text-olive">{{ __('Administration') }}</span></span>
             </a>
             <button type="button" class="ml-auto rounded-lg p-1.5 text-gray-600 hover:bg-brand-50 md:hidden" @click="drawer = false"><x-admin.icon name="x" /><span class="sr-only">{{ __('Fermer le menu') }}</span></button>
         </div>
