@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
     <title>@yield('code') — DIGITIVA</title>
     <style>
         :root{--g:#17683D;--d:#104C32;--y:#E5C92F;--c:#F7F9F6}
@@ -13,6 +15,6 @@
         a:focus-visible{outline:3px solid #fff;outline-offset:3px}
     </style>
 </head>
-<body><main><div class="code" aria-hidden="true">@yield('code')</div><h1>@yield('title')</h1><p>@yield('message')</p>
+<body><main><img src="{{ asset('images/logo.svg') }}" alt="DIGITIVA" style="height:110px;background:#fff;border-radius:12px;padding:10px"><div class="code" aria-hidden="true">@yield('code')</div><h1>@yield('title')</h1><p>@yield('message')</p>
 <a href="{{ url('/') }}">{{ __('Retour à l\'accueil') }}</a></main></body>
 </html>

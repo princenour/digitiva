@@ -1,6 +1,6 @@
 @extends('layouts.public')
 @section('title', 'DIGITIVA Academy')
-@section('description', __('Formations pratiques en développement web, design et communication digitale, animées par la Junior Entreprise DIGITIVA.'))
+@section('description', __('Formations pratiques en développement web, design et communication digitale, animées par DIGITIVA.'))
 @section('content')
     @include('partials.page-head', ['title' => 'DIGITIVA Academy', 'eyebrow' => __('Formations'), 'lead' => __('Apprenez en construisant : des parcours courts, concrets et accessibles.')])
     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6">

@@ -54,7 +54,7 @@ class EnglishContentSeeder extends Seeder
             'title' => 'Sample project', 'summary' => 'Example project, to be replaced from the back-office.',
         ]);
         $this->fill('posts', ['slug' => 'bienvenue-chez-digitiva'], [
-            'title' => 'Welcome to DIGITIVA', 'excerpt' => 'Our Junior Enterprise launches its new website.',
+            'title' => 'Welcome to DIGITIVA', 'excerpt' => 'DIGITIVA launches its new website.',
             'body' => 'DIGITIVA supports organizations in their digital projects.',
         ]);
         $this->fill('academy_courses', ['slug' => 'initiation-developpement-web'], [

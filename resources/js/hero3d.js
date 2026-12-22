@@ -1,7 +1,7 @@
 import {
     AmbientLight, BoxGeometry, BufferGeometry, DirectionalLight, EdgesGeometry, Float32BufferAttribute, Group,
-    IcosahedronGeometry, LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-    OctahedronGeometry, PerspectiveCamera, PointLight, Points, PointsMaterial, Scene, TetrahedronGeometry,
+    CanvasTexture, IcosahedronGeometry, LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+    OctahedronGeometry, PerspectiveCamera, PointLight, Points, PointsMaterial, Scene, Sprite, SpriteMaterial, SRGBColorSpace, TetrahedronGeometry,
     TorusGeometry, WebGLRenderer,
 } from 'three';
 
@@ -39,9 +39,26 @@ export function initHero3D(container) {
 
     // Noyau facetté + arêtes dorées
     const coreGeo = track(new IcosahedronGeometry(1.25, 1));
-    const core = new Mesh(coreGeo, track(new MeshStandardMaterial({ color: PETROL, emissive: PETROL_DARK, metalness: 0.35, roughness: 0.38, flatShading: true })));
-    const edges = new LineSegments(track(new EdgesGeometry(new IcosahedronGeometry(1.3, 1))), track(new LineBasicMaterial({ color: LIME, transparent: true, opacity: 0.85 })));
+    const core = new Mesh(coreGeo, track(new MeshStandardMaterial({ color: 0xf6f5ef, emissive: OLIVE, emissiveIntensity: 0.35, metalness: 0.1, roughness: 0.3, flatShading: true, transparent: true, opacity: 0.16, depthWrite: false })));
+    const edges = new LineSegments(track(new EdgesGeometry(new IcosahedronGeometry(1.3, 1))), track(new LineBasicMaterial({ color: LIME, transparent: true, opacity: 0.6 })));
     const hero = new Group(); hero.add(core, edges); world.add(hero);
+
+    // Logo fondu dans la sphère : halo sans bord, arêtes dessinées par-dessus.
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1024;
+    const logoMap = track(new CanvasTexture(canvas)); logoMap.colorSpace = SRGBColorSpace;
+    const logo = new Sprite(track(new SpriteMaterial({ map: logoMap, transparent: true, depthWrite: false, depthTest: false })));
+    logo.scale.setScalar(2.55); logo.renderOrder = -1; logo.visible = false; hero.add(logo);
+    const img = new Image();
+    img.onload = () => {
+        const ctx = canvas.getContext('2d');
+        const halo = ctx.createRadialGradient(512, 512, 0, 512, 512, 512);
+        [[0, 1], [0.5, 0.96], [0.68, 0.72], [0.84, 0.28], [1, 0]].forEach(([at, a]) => halo.addColorStop(at, `rgba(246,245,239,${a})`));
+        ctx.fillStyle = halo; ctx.fillRect(0, 0, 1024, 1024);
+        ctx.drawImage(img, 212, 214, 600, 596);
+        logoMap.needsUpdate = true; logo.visible = true;
+        container.dataset.ready = 'true'; // masque le logo de repli
+    };
+    img.src = container.dataset.logo;
 
     // Anneaux
     const ringA = new Mesh(track(new TorusGeometry(2.1, 0.014, 8, 160)), track(new MeshBasicMaterial({ color: LIME, transparent: true, opacity: 0.8 })));
@@ -129,7 +146,6 @@ export function initHero3D(container) {
         renderer.dispose(); renderer.domElement.remove();
     };
     window.addEventListener('pagehide', dispose, { once: true });
-    container.dataset.ready = 'true';
 
     return { dispose };
 }

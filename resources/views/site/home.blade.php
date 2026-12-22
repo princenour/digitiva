@@ -1,15 +1,17 @@
 @extends('layouts.public')
-@section('description', \App\Models\Setting::get('seo_description') ?: __('DIGITIVA, Junior Entreprise : développement web et logiciel, design UI/UX, communication digitale, marketing et formations. Construisons votre avenir numérique.'))
+@section('description', \App\Models\Setting::get('seo_description') ?: __('DIGITIVA : développement web et logiciel, design UI/UX, communication digitale, marketing et formations. Construisons votre avenir numérique.'))
 @section('content')
 
 {{-- HERO --}}
 <section class="on-dark relative isolate overflow-hidden bg-brand-800 text-white" id="hero" aria-label="{{ __('Présentation') }}">
-    <div id="hero-3d" class="absolute inset-0 -z-10" aria-hidden="true" data-hero-3d></div>
+    <div id="hero-3d" class="absolute inset-0 -z-10" aria-hidden="true" data-hero-3d data-logo="{{ asset('images/logo.svg') }}">
+        <img src="{{ asset('images/logo.svg') }}" alt="" class="hero-logo">
+    </div>
     <div class="hero-bg absolute inset-0 -z-20" aria-hidden="true"></div>
     <div class="hero-grid absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="mx-auto grid min-h-[82vh] max-w-7xl items-end px-4 pb-20 pt-48 sm:px-6 lg:items-center lg:py-20">
         <div class="max-w-2xl">
-            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-accent" data-hero-line>Junior Entreprise · Build your future</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.35em] text-accent" data-hero-line>Build your future</p>
             <h1 class="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl" data-hero-title>
                 {{ __('Le numérique qui fait grandir') }} <span class="text-accent">{{ __('votre organisation') }}</span>
             </h1>
@@ -36,7 +38,7 @@
 
 {{-- À PROPOS / MISSION / VISION / VALEURS --}}
 <section class="mx-auto max-w-7xl px-4 py-20 sm:px-6" id="a-propos">
-    <x-section-title :eyebrow="__('Qui sommes-nous')" :title="__('Une Junior Entreprise tournée vers l\'impact')" :lead="__('DIGITIVA réunit des étudiants qui réalisent de vrais projets pour de vrais clients, avec la rigueur d\'une agence.')" />
+    <x-section-title :eyebrow="__('Qui sommes-nous')" :title="__('Une équipe tournée vers l\'impact')" :lead="__('DIGITIVA réunit des étudiants qui réalisent de vrais projets pour de vrais clients, avec la rigueur d\'une agence.')" />
     <div class="grid gap-5 md:grid-cols-3">
         @foreach (['mission', 'vision', 'values'] as $k)
             <div class="card" data-reveal data-tilt>
