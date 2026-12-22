@@ -21,6 +21,22 @@ class DocumentResource extends Resource
     public function with(): array { return ['client', 'project']; }
     public function detailView(): ?string { return 'admin.details.document'; }
 
+    public function isOwn(Model $m, User $u): bool
+    {
+        return (int) $m->uploaded_by === $u->id;
+    }
+
+    /** « Ses éléments » : documents qu'il a ajoutés ou rattachés à ses projets. */
+    public function scope(Builder $q, User $u): Builder
+    {
+        if (! $u->isOwnScoped()) {
+            return $q;
+        }
+
+        return $q->where(fn (Builder $w) => $w->where('uploaded_by', $u->id)
+            ->orWhereHas('project', fn ($p) => $p->where($this->ownProjects($u))));
+    }
+
     public function columns(): array
     {
         return [

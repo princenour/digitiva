@@ -120,6 +120,9 @@ class ResourceController extends Controller
         $r = $this->resource($resource);
         $model = $this->find($r, $id);
 
+        // Pas le droit de supprimer dans ce module : refus net (403), distinct d'un élément protégé.
+        abort_unless($request->user()->hasPermission($r->deletePermission()), 403);
+
         if (! Gate::allows('delete', $model)) {
             return back()->with('error', __('Suppression impossible : cet élément est protégé ou encore utilisé.'));
         }

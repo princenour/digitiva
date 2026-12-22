@@ -22,6 +22,17 @@ class PostResource extends Resource
     public function with(): array { return ['author', 'category']; }
     public function detailView(): ?string { return 'admin.details.preview'; }
 
+    public function isOwn(Model $m, User $u): bool
+    {
+        return (int) $m->author_id === $u->id;
+    }
+
+    /** « Ses éléments » : uniquement les articles dont il est l'auteur. */
+    public function scope(Builder $q, User $u): Builder
+    {
+        return $u->isOwnScoped() ? $q->where('author_id', $u->id) : $q;
+    }
+
     /** Seuls les utilisateurs ayant `posts.publish` peuvent passer un article en « Publié ». */
     private function allowedStatuses(?Model $m): array
     {

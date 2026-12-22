@@ -5,7 +5,7 @@
         $max = max(1, max(array_merge($series['quotes'], $series['enrollments'])));
         $hasSeries = array_sum($series['quotes']) + array_sum($series['enrollments']) > 0;
         $quick = collect([['articles', 'Nouvel article'], ['realisations', 'Nouvelle réalisation'], ['services', 'Nouveau service'], ['formations', 'Nouvelle formation']])
-            ->filter(fn ($q) => auth()->user()->hasPermission(app('admin.resources')->get($q[0])->permission()) && app('admin.resources')->get($q[0])->canCreate());
+            ->filter(fn ($q) => app('admin.resources')->get($q[0])->mayCreate(auth()->user()));
     @endphp
     <x-admin.page-header :title="__('Tableau de bord')" :description="__('Bonjour :name, voici l\'activité de votre site.', ['name' => auth()->user()->name])">
         <x-slot:actions>

@@ -3,7 +3,7 @@
 @section('content')
     <x-admin.page-header :title="$r->label()" :crumbs="[[$r->label(), null]]">
         <x-slot:actions>
-            @if ($r->canCreate())<a href="{{ route('admin.resource.create', $r->key) }}" class="btn btn-primary"><x-admin.icon name="plus" class="h-4 w-4" />{{ __('Ajouter') }}</a>@endif
+            @if ($r->mayCreate(auth()->user()))<a href="{{ route('admin.resource.create', $r->key) }}" class="btn btn-primary"><x-admin.icon name="plus" class="h-4 w-4" />{{ __('Ajouter') }}</a>@endif
         </x-slot:actions>
     </x-admin.page-header>
 
@@ -31,7 +31,7 @@
         @if ($items->isEmpty())
             <x-admin.empty-state :title="request()->query() ? __('Aucun résultat') : __('Rien à afficher pour le moment')"
                 :text="request()->query() ? __('Essayez d\'élargir votre recherche ou de réinitialiser les filtres.') : __('Les éléments créés apparaîtront ici.')">
-                @if (! request()->query() && $r->canCreate())<a href="{{ route('admin.resource.create', $r->key) }}" class="btn btn-primary"><x-admin.icon name="plus" class="h-4 w-4" />{{ __('Ajouter') }}</a>@endif
+                @if (! request()->query() && $r->mayCreate(auth()->user()))<a href="{{ route('admin.resource.create', $r->key) }}" class="btn btn-primary"><x-admin.icon name="plus" class="h-4 w-4" />{{ __('Ajouter') }}</a>@endif
             </x-admin.empty-state>
         @else
         <div class="relative overflow-x-auto">
@@ -56,10 +56,10 @@
                         @endforeach
                         <td class="adm-actions whitespace-nowrap px-4 py-3 text-right" data-label="">
                             <a href="{{ route('admin.resource.show', [$r->key, $item->id]) }}" class="font-medium text-brand-700 hover:underline">{{ __('Voir') }}<span class="sr-only"> #{{ $item->id }}</span></a>
-                            @if ($r->canEdit($item, auth()->user()))
+                            @if ($r->mayEdit($item, auth()->user()))
                                 <span aria-hidden="true" class="mx-1 text-gray-400">·</span><a href="{{ route('admin.resource.edit', [$r->key, $item->id]) }}" class="font-medium text-brand-700 hover:underline">{{ __('Modifier') }}<span class="sr-only"> #{{ $item->id }}</span></a>
                             @endif
-                            @if ($r->canDelete($item, auth()->user()))
+                            @if ($r->mayDelete($item, auth()->user()))
                                 <form method="POST" action="{{ route('admin.resource.destroy', [$r->key, $item->id]) }}" class="inline" data-confirm="{{ __('Supprimer définitivement cet élément ?') }}">
                                     @csrf @method('DELETE')
                                     <span aria-hidden="true" class="mx-1 text-gray-400">·</span><button class="font-medium text-red-700 hover:underline">{{ __('Supprimer') }}<span class="sr-only"> #{{ $item->id }}</span></button>

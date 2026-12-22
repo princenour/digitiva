@@ -20,7 +20,10 @@ class AgencyProjectResource extends Resource
     public function permission(): string { return 'agency_projects.manage'; }
     public function with(): array { return ['client', 'manager']; }
     public function detailView(): ?string { return 'admin.details.project'; }
-    public function scope(Builder $q, User $u): Builder { return $this->departmentScope($q, $u); }
+    public function scope(Builder $q, User $u): Builder
+    {
+        return $u->isOwnScoped() ? $q->where($this->ownProjects($u)) : $this->departmentScope($q, $u);
+    }
 
     public function columns(): array
     {

@@ -37,7 +37,7 @@ return [
     'pages' => [
         '@media' => ['admin.media.index', 'media.manage', 'admin.media.*'],
         '@settings' => ['admin.settings.edit', 'settings.manage', 'admin.settings.*'],
-        '@board' => ['admin.tasks.board', 'tasks.manage', 'admin.tasks.board'],
+        '@board' => ['admin.tasks.board', 'tasks.view', 'admin.tasks.board'],
         '@calendar' => ['admin.calendar', 'dashboard.view', 'admin.calendar'],
         '@finance' => ['admin.finance', 'finance.view', 'admin.finance'],
         '@analytics' => ['admin.analytics', 'analytics.view', 'admin.analytics'],
