@@ -20,11 +20,11 @@ class AnalyticsController extends Controller
         $from = $months->first();
         $perMonth = fn ($dates) => $months->map(fn ($m) => $dates->filter(fn ($d) => $d->format('Y-m') === $m->format('Y-m'))->count())->all();
 
-        $quotes = $user->hasPermission('quotes.manage')
+        $quotes = $user->hasPermission('quotes.view')
             ? app('admin.resources')->get('devis')->scope(QuoteRequest::with('service'), $user)->where('created_at', '>=', $from)->get() : collect();
-        $enrollments = $user->hasPermission('enrollments.manage')
+        $enrollments = $user->hasPermission('enrollments.view')
             ? Enrollment::with('course')->where('created_at', '>=', $from)->get() : collect();
-        $projects = $user->hasPermission('agency_projects.manage')
+        $projects = $user->hasPermission('agency_projects.view')
             ? app('admin.resources')->get('projets')->scope(AgencyProject::query(), $user)->get() : collect();
 
         return view('admin.analytics', [
@@ -38,8 +38,8 @@ class AnalyticsController extends Controller
             'enrollPerMonth' => $perMonth($enrollments->pluck('created_at')),
             'byCourse' => $enrollments->groupBy(fn ($e) => $e->course?->title ?? '—')->map->count()->sortDesc()->take(6),
             'projectsByStatus' => $projects->groupBy(fn ($p) => $p->status->label())->map->count(),
-            'canQuotes' => $user->hasPermission('quotes.manage'), 'canEnroll' => $user->hasPermission('enrollments.manage'),
-            'canProjects' => $user->hasPermission('agency_projects.manage'),
+            'canQuotes' => $user->hasPermission('quotes.view'), 'canEnroll' => $user->hasPermission('enrollments.view'),
+            'canProjects' => $user->hasPermission('agency_projects.view'),
         ]);
     }
 }

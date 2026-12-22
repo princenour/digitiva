@@ -80,7 +80,24 @@ class User extends Authenticatable
 
     public function hasPermission(string $permission): bool
     {
-        return $this->is_active && $this->role && in_array($permission, $this->role->permissions(), true);
+        if (! $this->is_active || ! $this->role) {
+            return false;
+        }
+
+        $granted = $this->role->permissions();
+        if (in_array($permission, $granted, true)) {
+            return true;
+        }
+
+        // « Gérer » (créer, modifier) inclut « consulter ».
+        return str_ends_with($permission, '.view')
+            && in_array(substr($permission, 0, -5).'.manage', $granted, true);
+    }
+
+    /** Rôle limité à « ses éléments » (projets dont il fait partie, tâches assignées, ses articles…). */
+    public function isOwnScoped(): bool
+    {
+        return $this->role && in_array($this->role->slug, config('permissions.own_scoped', []), true);
     }
 
     public function isDepartmentScoped(): bool

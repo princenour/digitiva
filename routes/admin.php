@@ -24,8 +24,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('calendrier', CalendarController::class)->middleware('can:dashboard.view')->name('calendar');
     Route::get('notifications', NotificationController::class)->name('notifications');
-    Route::get('documents/{document}/telecharger', DocumentDownloadController::class)->middleware('can:documents.manage')->whereNumber('document')->name('documents.download');
-    Route::middleware('can:tasks.manage')->group(function () {
+    Route::get('documents/{document}/telecharger', DocumentDownloadController::class)->middleware('can:documents.download')->whereNumber('document')->name('documents.download');
+    Route::middleware('can:tasks.view')->group(function () {
         Route::get('taches/tableau', [TaskBoardController::class, 'index'])->name('tasks.board');
         Route::patch('taches/{task}/statut', [TaskBoardController::class, 'move'])->whereNumber('task')->name('tasks.move');
     });
@@ -53,9 +53,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
         Route::get('site/contenu', [SiteController::class, 'content'])->name('site.content');
         Route::put('site/contenu', [SiteController::class, 'update'])->name('site.content.update');
     });
-    Route::post('devis/{quote}/convertir', QuoteConversionController::class)->middleware('can:quotes.manage')->whereNumber('quote')->name('quotes.convert');
-    Route::get('apercu/articles/{post}', [PreviewController::class, 'post'])->middleware('can:posts.manage')->whereNumber('post')->name('preview.post');
-    Route::get('apercu/realisations/{project}', [PreviewController::class, 'project'])->middleware('can:projects.manage')->whereNumber('project')->name('preview.project');
+    Route::post('devis/{quote}/convertir', QuoteConversionController::class)->middleware('can:quotes.convert')->whereNumber('quote')->name('quotes.convert');
+    Route::get('apercu/articles/{post}', [PreviewController::class, 'post'])->middleware('can:posts.view')->whereNumber('post')->name('preview.post');
+    Route::get('apercu/realisations/{project}', [PreviewController::class, 'project'])->middleware('can:projects.view')->whereNumber('project')->name('preview.project');
 
     Route::middleware('can:media.manage')->group(function () {
         Route::get('medias', [MediaController::class, 'index'])->name('media.index');
@@ -65,7 +65,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     });
 
     Route::get('devis/{id}/piece-jointe', QuoteAttachmentController::class)
-        ->middleware('can:quotes.manage')->whereNumber('id')->name('quotes.attachment');
+        ->middleware('can:quotes.view')->whereNumber('id')->name('quotes.attachment');
 
     Route::middleware('can:settings.manage')->group(function () {
         Route::get('parametres', [SettingsController::class, 'edit'])->name('settings.edit');

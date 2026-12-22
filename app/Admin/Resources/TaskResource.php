@@ -21,8 +21,19 @@ class TaskResource extends Resource
     public function with(): array { return ['project', 'assignee']; }
     public function sort(): array { return ['due_on', 'asc']; }
 
+    public function isOwn(Model $m, User $u): bool
+    {
+        return (int) $m->assignee_id === $u->id;
+    }
+
     public function scope(Builder $q, User $u): Builder
     {
+        // « Ses éléments » : tâches qui lui sont assignées ou qui appartiennent à ses projets.
+        if ($u->isOwnScoped()) {
+            return $q->where(fn (Builder $w) => $w->where('assignee_id', $u->id)
+                ->orWhereHas('project', fn ($p) => $p->where($this->ownProjects($u))));
+        }
+
         if (! $u->isDepartmentScoped()) {
             return $q;
         }

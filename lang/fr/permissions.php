@@ -1,32 +1,38 @@
 <?php
 
-return [
+/*
+ | Libellés des permissions. Pour chaque module CRUD : « gérer » (créer, modifier),
+ | « consultation » (lecture seule) et « suppression ». Voir config/permissions.php.
+ */
+$modules = [
+    'users' => 'Utilisateurs', 'departments' => 'Départements', 'members' => 'Membres', 'services' => 'Services',
+    'categories' => 'Catégories', 'posts' => 'Articles', 'projects' => 'Réalisations', 'courses' => 'Formations',
+    'enrollments' => 'Inscriptions', 'quotes' => 'Devis', 'media' => 'Médias', 'testimonials' => 'Témoignages',
+    'clients' => 'Clients', 'agency_projects' => 'Projets internes', 'tasks' => 'Tâches', 'documents' => 'Documents',
+    'invoices' => 'Factures', 'payments' => 'Paiements', 'expenses' => 'Dépenses',
+];
+
+$labels = [
     'dashboard.view' => 'Tableau de bord',
-    'users.manage' => 'Utilisateurs',
     'roles.manage' => 'Rôles',
-    'departments.manage' => 'Départements',
-    'members.manage' => 'Membres',
-    'services.manage' => 'Services',
-    'categories.manage' => 'Catégories',
-    'posts.manage' => 'Articles',
-    'projects.manage' => 'Réalisations',
-    'courses.manage' => 'Formations',
-    'enrollments.manage' => 'Inscriptions',
-    'quotes.manage' => 'Devis',
-    'media.manage' => 'Médias',
     'settings.manage' => 'Paramètres',
-    'testimonials.manage' => 'Témoignages',
-    'clients.manage' => 'Clients',
-    'agency_projects.manage' => 'Projets internes',
-    'tasks.manage' => 'Tâches',
-    'documents.manage' => 'Documents',
-    'invoices.manage' => 'Factures',
-    'payments.manage' => 'Paiements',
-    'expenses.manage' => 'Dépenses',
+    'site.manage' => 'Contenu du site',
     'finance.view' => 'Vue d\'ensemble financière',
     'reports.view' => 'Rapports',
     'analytics.view' => 'Statistiques',
     'activity.view' => 'Journal d\'activité',
     'posts.publish' => 'Publication des articles',
-    'site.manage' => 'Contenu du site',
+    'quotes.convert' => 'Conversion des devis en clients',
+    'documents.download' => 'Téléchargement des documents',
+    'tasks.update_own' => 'Tâches (modifier les siennes)',
+    'posts.update_own' => 'Articles (modifier les siens)',
+    'documents.update_own' => 'Documents (modifier les siens)',
 ];
+
+foreach ($modules as $key => $name) {
+    $labels["$key.manage"] = $name;
+    $labels["$key.view"] = "$name (consultation)";
+    $labels["$key.delete"] = "$name (suppression)";
+}
+
+return $labels;

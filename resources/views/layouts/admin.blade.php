@@ -4,7 +4,7 @@
     $groups = collect(config('admin.nav'))->map(fn ($links) => collect($links)->filter(function ($l) use ($user) {
         return str_starts_with($l[0], '@')
             ? $user->hasPermission(config('admin.pages.'.$l[0].'.1'))
-            : $user->hasPermission(app('admin.resources')->get($l[0])->permission());
+            : $user->hasPermission(app('admin.resources')->get($l[0])->viewPermission());
     }))->filter(fn ($links) => $links->isNotEmpty());
 @endphp
 <!DOCTYPE html>

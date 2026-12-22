@@ -26,6 +26,58 @@ abstract class Resource
 
     abstract public function permission(): string;
 
+    /** Droit de consulter le module (« gérer » l'inclut : voir User::hasPermission). */
+    public function viewPermission(): string
+    {
+        return $this->derivePermission('view');
+    }
+
+    /** Droit de supprimer. */
+    public function deletePermission(): string
+    {
+        return $this->derivePermission('delete');
+    }
+
+    /** Droit de modifier uniquement ses propres éléments (voir isOwn). */
+    public function updateOwnPermission(): string
+    {
+        return $this->derivePermission('update_own');
+    }
+
+    private function derivePermission(string $action): string
+    {
+        $permission = $this->permission();
+
+        return str_ends_with($permission, '.manage') ? substr($permission, 0, -7).'.'.$action : $permission;
+    }
+
+    /** L'élément appartient-il à l'utilisateur ? (tâche assignée, article dont il est l'auteur…) */
+    public function isOwn(Model $model, User $user): bool
+    {
+        return false;
+    }
+
+    /** Peut créer : permission du rôle + règle du module. */
+    public function mayCreate(User $user): bool
+    {
+        return $user->hasPermission($this->permission()) && $this->canCreate();
+    }
+
+    /** Peut modifier cet élément : « gérer », ou « modifier ses éléments » si l'élément est le sien. */
+    public function mayEdit(Model $model, User $user): bool
+    {
+        $allowed = $user->hasPermission($this->permission())
+            || ($user->hasPermission($this->updateOwnPermission()) && $this->isOwn($model, $user));
+
+        return $allowed && $this->canEdit($model, $user);
+    }
+
+    /** Peut supprimer cet élément. */
+    public function mayDelete(Model $model, User $user): bool
+    {
+        return $user->hasPermission($this->deletePermission()) && $this->canDelete($model, $user);
+    }
+
     /** @return list<array{label:string, value:Closure, badge?:bool}> */
     abstract public function columns(): array;
 
@@ -163,6 +215,16 @@ abstract class Resource
         }
 
         return $u->department_id ? $q->where($q->getModel()->qualifyColumn($column), $u->department_id) : $q->whereRaw('1 = 0');
+    }
+
+    /**
+     * Condition « projets de l'utilisateur » (responsable ou membre de l'équipe),
+     * à passer à where() / whereHas() sur AgencyProject.
+     */
+    protected function ownProjects(User $u): Closure
+    {
+        return fn ($q) => $q->where('manager_id', $u->id)
+            ->orWhereHas('members', fn ($m) => $m->where('users.id', $u->id));
     }
 
     protected function viaService(Builder $q, User $u): Builder

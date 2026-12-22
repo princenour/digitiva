@@ -5,7 +5,7 @@
         :crumbs="[[$r->label(), route('admin.resource.index', $r->key)], [\Illuminate\Support\Str::limit($r->titleOf($model), 40), null]]">
         <x-slot:actions>
             <a href="{{ route('admin.resource.index', $r->key) }}" class="btn btn-ghost">{{ __('Retour à la liste') }}</a>
-            @if ($r->canEdit($model, auth()->user()))
+            @if ($r->mayEdit($model, auth()->user()))
                 <a href="{{ route('admin.resource.edit', [$r->key, $model->id]) }}" class="btn btn-primary">{{ __('Modifier') }}</a>
             @endif
         </x-slot:actions>

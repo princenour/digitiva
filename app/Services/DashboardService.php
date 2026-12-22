@@ -19,12 +19,12 @@ class DashboardService
     public function stats(User $user): array
     {
         $cards = [
-            ['services', 'Services', 'services.manage', 'briefcase', null],
-            ['realisations', 'Réalisations publiées', 'projects.manage', 'layout', fn ($q) => $q->published()],
-            ['articles', 'Articles publiés', 'posts.manage', 'file', fn ($q) => $q->published()],
-            ['membres', 'Membres', 'members.manage', 'users', null],
-            ['formations', 'Formations', 'courses.manage', 'graduation', null],
-            ['devis', 'Devis en attente', 'quotes.manage', 'inbox', fn ($q) => $q->where('status', 'new')],
+            ['services', 'Services', 'services.view', 'briefcase', null],
+            ['realisations', 'Réalisations publiées', 'projects.view', 'layout', fn ($q) => $q->published()],
+            ['articles', 'Articles publiés', 'posts.view', 'file', fn ($q) => $q->published()],
+            ['membres', 'Membres', 'members.view', 'users', null],
+            ['formations', 'Formations', 'courses.view', 'graduation', null],
+            ['devis', 'Devis en attente', 'quotes.view', 'inbox', fn ($q) => $q->where('status', 'new')],
         ];
         $out = [];
 
@@ -59,9 +59,9 @@ class DashboardService
             fn (Carbon $m) => $dates->filter(fn ($d) => $d->format('Y-m') === $m->format('Y-m'))->count()
         )->all();
 
-        $quotes = $user->hasPermission('quotes.manage')
+        $quotes = $user->hasPermission('quotes.view')
             ? app('admin.resources')->get('devis')->scope(QuoteRequest::query(), $user)->where('created_at', '>=', $from)->pluck('created_at') : collect();
-        $enrollments = $user->hasPermission('enrollments.manage')
+        $enrollments = $user->hasPermission('enrollments.view')
             ? Enrollment::where('created_at', '>=', $from)->pluck('created_at') : collect();
 
         return [
@@ -77,10 +77,10 @@ class DashboardService
         $res = app('admin.resources');
         $p = [];
 
-        if ($user->hasPermission('agency_projects.manage')) {
+        if ($user->hasPermission('agency_projects.view')) {
             $p['projects'] = $res->get('projets')->scope(\App\Models\AgencyProject::query(), $user)->get()->groupBy(fn ($x) => $x->status->label())->map->count();
         }
-        if ($user->hasPermission('tasks.manage')) {
+        if ($user->hasPermission('tasks.view')) {
             $mine = \App\Models\Task::where('assignee_id', $user->id);
             $p['tasks'] = [
                 'todo' => (clone $mine)->where('status', 'todo')->count(),
@@ -88,10 +88,10 @@ class DashboardService
                 'late' => (clone $mine)->where('status', '!=', 'done')->where('due_on', '<', now()->toDateString())->count(),
             ];
         }
-        if (array_intersect(['tasks.manage', 'agency_projects.manage', 'invoices.manage', 'quotes.manage'], $user->role?->permissions() ?? []) && $user->hasPermission('dashboard.view')) {
+        if ($user->hasPermission('dashboard.view') && collect(['tasks.view', 'agency_projects.view', 'invoices.view', 'quotes.view'])->contains(fn ($p) => $user->hasPermission($p))) {
             $p['deadlines'] = app(CalendarService::class)->events($user, now(), now()->addDays(14))->take(6);
         }
-        if ($user->hasPermission('quotes.manage')) {
+        if ($user->hasPermission('quotes.view')) {
             $p['quotes'] = $res->get('devis')->scope(QuoteRequest::query(), $user)->latest()->limit(5)->get();
         }
         if ($user->hasPermission('finance.view')) {
@@ -114,21 +114,21 @@ class DashboardService
     {
         $items = collect();
 
-        if ($user->hasPermission('quotes.manage')) {
+        if ($user->hasPermission('quotes.view')) {
             $quoteRes = app('admin.resources')->get('devis');
             $quoteRes->scope(QuoteRequest::query(), $user)->latest()->limit($limit)->get()->each(fn ($q) => $items->push([
                 'at' => $q->created_at, 'text' => __('Demande de devis de :name', ['name' => $q->name]),
                 'url' => route('admin.resource.show', ['resource' => 'devis', 'id' => $q->id]),
             ]));
         }
-        if ($user->hasPermission('enrollments.manage')) {
+        if ($user->hasPermission('enrollments.view')) {
             Enrollment::with('course')->latest()->limit($limit)->get()->each(fn ($e) => $items->push([
                 'at' => $e->created_at,
                 'text' => __(':name s\'inscrit à :course', ['name' => $e->full_name, 'course' => $e->course?->title]),
                 'url' => route('admin.resource.show', ['resource' => 'inscriptions', 'id' => $e->id]),
             ]));
         }
-        if ($user->hasPermission('posts.manage')) {
+        if ($user->hasPermission('posts.view')) {
             Post::latest('updated_at')->limit($limit)->get()->each(fn ($p) => $items->push([
                 'at' => $p->updated_at, 'text' => __('Article « :title » mis à jour', ['title' => $p->title]),
                 'url' => route('admin.resource.edit', ['resource' => 'articles', 'id' => $p->id]),

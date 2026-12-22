@@ -29,3 +29,26 @@ lang/            fr/ (+ en/, en.json) — aucun texte en dur dans les vues
 ## Évolutions prévues dans l'architecture
 - Academy : cours → modules → leçons / apprenants (tables à ajouter ; `academy_courses` et `enrollments` restent la base).
 - Éditeur riche pour les articles (avec nettoyage HTML côté serveur).
+
+## Rôles et permissions
+
+Tout est dans `config/permissions.php` (pas de table dédiée) :
+
+| Suffixe | Sens |
+|---|---|
+| `<module>.view` | consulter |
+| `<module>.manage` | créer et modifier (inclut `.view`) |
+| `<module>.delete` | supprimer |
+| `<module>.update_own` | modifier uniquement ses propres éléments (tâche assignée, article dont on est l'auteur, document ajouté par soi) |
+| actions spéciales | `posts.publish`, `quotes.convert`, `documents.download` |
+
+**Rôles :** super administrateur, administrateur, responsable de département, éditeur de contenu, responsable communication,
+membre actif, trésorier, formateur Academy, observateur.
+
+**Périmètre.** `department_scoped` limite un rôle à son département ; `own_scoped` le limite à « ses éléments »
+(projets dont il est responsable ou membre, tâches assignées ou de ses projets, ses articles, ses documents).
+
+**Ajouter une permission** : l'ajouter à `all`, l'attribuer aux rôles, ajouter son libellé dans `lang/fr/permissions.php`
+et `lang/en/permissions.php`, puis l'utiliser (`can:` sur une route, `@can` dans une vue, ou le module de `app/Admin/Resources`).
+**Ajouter un rôle** : un `case` dans `App\Enums\RoleSlug`, son nom dans `RoleSeeder`, ses droits dans `permissions.roles`,
+puis `php artisan db:seed --class=RoleSeeder`. `tests/Feature/RolesPermissionsTest.php` vérifie la cohérence de ces fichiers.

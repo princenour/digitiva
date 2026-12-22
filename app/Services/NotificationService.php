@@ -44,27 +44,27 @@ class NotificationService
             }
         };
 
-        if ($user->hasPermission('quotes.manage')) {
+        if ($user->hasPermission('quotes.view')) {
             $n = $res->get('devis')->scope(QuoteRequest::query(), $user)->where('status', 'new')->count();
             $add('quotes', trans_choice('{1} :count nouvelle demande de devis|[2,*] :count nouvelles demandes de devis', $n, ['count' => $n]),
                 $n, route('admin.resource.index', ['resource' => 'devis', 'status' => 'new']), 'inbox', 'warning');
         }
-        if ($user->hasPermission('enrollments.manage')) {
+        if ($user->hasPermission('enrollments.view')) {
             $n = Enrollment::where('status', 'pending')->count();
             $add('enrollments', trans_choice('{1} :count inscription à valider|[2,*] :count inscriptions à valider', $n, ['count' => $n]),
                 $n, route('admin.resource.index', ['resource' => 'inscriptions', 'status' => 'pending']), 'clipboard', 'warning');
         }
-        if ($user->hasPermission('tasks.manage')) {
+        if ($user->hasPermission('tasks.view')) {
             $n = Task::where('assignee_id', $user->id)->where('status', '!=', 'done')->where('due_on', '<', now()->toDateString())->count();
             $add('tasks', trans_choice('{1} :count de vos tâches est en retard|[2,*] :count de vos tâches sont en retard', $n, ['count' => $n]),
                 $n, route('admin.resource.index', ['resource' => 'taches', 'mine' => 1, 'due' => 'overdue']), 'check-square', 'danger');
         }
-        if ($user->hasPermission('agency_projects.manage')) {
+        if ($user->hasPermission('agency_projects.view')) {
             $n = $res->get('projets')->scope(AgencyProject::query(), $user)->whereNotIn('status', ['completed', 'cancelled'])->where('deadline_on', '<', now()->toDateString())->count();
             $add('projects', trans_choice('{1} :count projet a dépassé son échéance|[2,*] :count projets ont dépassé leur échéance', $n, ['count' => $n]),
                 $n, route('admin.resource.index', 'projets'), 'folder', 'danger');
         }
-        if ($user->hasPermission('invoices.manage')) {
+        if ($user->hasPermission('invoices.view')) {
             $n = Invoice::overdue()->count();
             $add('invoices', trans_choice('{1} :count facture est en retard de paiement|[2,*] :count factures sont en retard de paiement', $n, ['count' => $n]),
                 $n, route('admin.resource.index', ['resource' => 'factures', 'status' => 'overdue']), 'receipt', 'danger');

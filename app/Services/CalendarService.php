@@ -23,23 +23,23 @@ class CalendarService
         $ev = collect();
         $add = fn (string $date, string $type, string $title, string $url, string $tone) => $ev->push(compact('date', 'type', 'title', 'url', 'tone'));
 
-        if ($user->hasPermission('tasks.manage')) {
+        if ($user->hasPermission('tasks.view')) {
             $res->get('taches')->scope(Task::query(), $user)->where('status', '!=', 'done')->whereDate('due_on', '>=', $a)->whereDate('due_on', '<=', $b)->get()
                 ->each(fn ($t) => $add($t->due_on->toDateString(), __('Tâche'), $t->title, route('admin.resource.show', ['taches', $t->id]), $t->isOverdue() ? 'danger' : 'info'));
         }
-        if ($user->hasPermission('agency_projects.manage')) {
+        if ($user->hasPermission('agency_projects.view')) {
             $res->get('projets')->scope(AgencyProject::query(), $user)->whereNotIn('status', ['completed', 'cancelled'])->whereDate('deadline_on', '>=', $a)->whereDate('deadline_on', '<=', $b)->get()
                 ->each(fn ($p) => $add($p->deadline_on->toDateString(), __('Échéance projet'), $p->title, route('admin.resource.show', ['projets', $p->id]), $p->isLate() ? 'danger' : 'warning'));
         }
-        if ($user->hasPermission('invoices.manage')) {
+        if ($user->hasPermission('invoices.view')) {
             Invoice::where('status', 'sent')->whereDate('due_on', '>=', $a)->whereDate('due_on', '<=', $b)->get()
                 ->each(fn ($i) => $add($i->due_on->toDateString(), __('Échéance facture'), $i->number, route('admin.resource.show', ['factures', $i->id]), $i->isOverdue() ? 'danger' : 'warning'));
         }
-        if ($user->hasPermission('quotes.manage')) {
+        if ($user->hasPermission('quotes.view')) {
             $res->get('devis')->scope(QuoteRequest::query(), $user)->whereDate('follow_up_on', '>=', $a)->whereDate('follow_up_on', '<=', $b)->get()
                 ->each(fn ($q) => $add($q->follow_up_on->toDateString(), __('Relance'), $q->name, route('admin.resource.show', ['devis', $q->id]), 'info'));
         }
-        if ($user->hasPermission('courses.manage')) {
+        if ($user->hasPermission('courses.view')) {
             AcademyCourse::whereDate('starts_at', '>=', $a)->whereDate('starts_at', '<=', $b)->get()
                 ->each(fn ($c) => $add(Carbon::parse($c->starts_at)->toDateString(), __('Début de formation'), $c->title, route('admin.resource.show', ['formations', $c->id]), 'success'));
         }
