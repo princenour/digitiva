@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AcademyCourse extends Model
 {
+    use \App\Concerns\Translatable;
     use ClearsPublicCache, HasSlug, Searchable;
 
     protected $table = 'academy_courses';

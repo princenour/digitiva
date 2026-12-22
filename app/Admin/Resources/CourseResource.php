@@ -37,7 +37,7 @@ class CourseResource extends Resource
 
     public function fields(?Model $m): array
     {
-        return [
+        return $this->withEnglish([
             ['name' => 'title', 'label' => __('Titre'), 'type' => 'text', 'rules' => ['required', 'max:255']],
             ['name' => 'slug', 'label' => __('URL (slug)'), 'type' => 'text', 'help' => __('Laisser vide pour générer automatiquement.'),
                 'rules' => ['nullable', 'alpha_dash', 'max:255', Rule::unique('academy_courses', 'slug')->ignore($m?->id)]],
@@ -51,6 +51,6 @@ class CourseResource extends Resource
             ['name' => 'seats', 'label' => __('Nombre de places'), 'type' => 'number', 'rules' => ['required', 'integer', 'min:0', 'max:10000']],
             ['name' => 'price_info', 'label' => __('Tarif'), 'type' => 'text', 'rules' => ['nullable', 'max:255']],
             ['name' => 'is_open', 'label' => __('Inscriptions ouvertes'), 'type' => 'checkbox', 'rules' => ['boolean']],
-        ];
+        ]);
     }
 }

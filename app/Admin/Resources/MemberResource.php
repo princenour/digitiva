@@ -50,7 +50,7 @@ class MemberResource extends Resource
             $deps = array_intersect_key($deps, [$user->department_id => 1]);
         }
 
-        return [
+        return $this->withEnglish([
             ['name' => 'full_name', 'label' => __('Nom complet'), 'type' => 'text', 'rules' => ['required', 'max:150']],
             ['name' => 'job_title', 'label' => __('Fonction'), 'type' => 'text', 'rules' => ['nullable', 'max:150']],
             ['name' => 'department_id', 'label' => __('Département'), 'type' => 'select', 'nullable' => ! $user?->isDepartmentScoped(),
@@ -62,7 +62,7 @@ class MemberResource extends Resource
             ['name' => 'website_url', 'label' => __('Site web'), 'type' => 'url', 'rules' => ['nullable', 'url', 'max:255']],
             ['name' => 'sort_order', 'label' => __('Ordre d\'affichage'), 'type' => 'number', 'rules' => ['nullable', 'integer', 'min:0', 'max:65000']],
             ['name' => 'is_public', 'label' => __('Visible sur le site public'), 'type' => 'checkbox', 'rules' => ['boolean']],
-        ];
+        ]);
     }
 
     public function prepare(array $data, ?Model $m, Request $r): array

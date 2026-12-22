@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Project extends Model
 {
+    use \App\Concerns\Translatable;
     use ClearsPublicCache, HasMedia, HasSlug, Searchable;
 
     protected array $searchable = ['title', 'summary', 'technologies'];

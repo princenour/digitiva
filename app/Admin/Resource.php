@@ -113,6 +113,48 @@ abstract class Resource
         return $rules;
     }
 
+    /**
+     * Ajoute, juste après chaque champ traduisible (config/translatable.php), son équivalent anglais « _en ».
+     * Les champs anglais sont facultatifs : vides, le site public affiche le texte d'origine (français).
+     *
+     * @param  list<array<string,mixed>>  $fields
+     * @return list<array<string,mixed>>
+     */
+    protected function withEnglish(array $fields): array
+    {
+        $translatable = config('translatable.fields.'.$this->model(), []);
+        $out = [];
+        $first = true;
+
+        foreach ($fields as $field) {
+            $out[] = $field;
+            if (! in_array($field['name'], $translatable, true)) {
+                continue;
+            }
+            foreach (config('translatable.locales', []) as $locale) {
+                $rules = array_values(array_filter(
+                    (array) ($field['rules'] ?? []),
+                    fn ($r) => is_string($r) && ! in_array($r, ['required', 'nullable'], true)
+                ));
+                $copy = array_merge($field, [
+                    'name' => $field['name'].'_'.$locale,
+                    'label' => $field['label'].' ('.strtoupper($locale).')',
+                    'rules' => ['nullable', ...$rules],
+                ]);
+                $help = trim(($field['help'] ?? '').($first ? ' '.__('Version anglaise : vide = le texte français est affiché.') : ''));
+                if ($help !== '') {
+                    $copy['help'] = $help;
+                } else {
+                    unset($copy['help']);
+                }
+                $out[] = $copy;
+                $first = false;
+            }
+        }
+
+        return $out;
+    }
+
     /** Restreint à son département pour les rôles concernés (0 résultat si aucun département). */
     protected function departmentScope(Builder $q, User $u, string $column = 'department_id'): Builder
     {

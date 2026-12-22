@@ -49,7 +49,7 @@ class ProjectResource extends Resource
         $user = auth()->user();
         $services = $this->viaServiceOptions($user);
 
-        return [
+        return $this->withEnglish([
             ['name' => 'title', 'label' => __('Titre'), 'type' => 'text', 'rules' => ['required', 'max:255']],
             ['name' => 'slug', 'label' => __('URL (slug)'), 'type' => 'text', 'help' => __('Laisser vide pour générer automatiquement.'),
                 'rules' => ['nullable', 'alpha_dash', 'max:255', Rule::unique('projects', 'slug')->ignore($m?->id)]],
@@ -65,7 +65,7 @@ class ProjectResource extends Resource
             ['name' => 'project_url', 'label' => __('Lien du projet'), 'type' => 'url', 'rules' => ['nullable', 'url', 'max:255']],
             ['name' => 'is_featured', 'label' => __('Mettre à la une'), 'type' => 'checkbox', 'rules' => ['boolean']],
             ['name' => 'published_at', 'label' => __('Date de publication'), 'type' => 'datetime', 'help' => __('Vide = brouillon.'), 'rules' => ['nullable', 'date']],
-        ];
+        ]);
     }
 
     private function viaServiceOptions(?User $u): array

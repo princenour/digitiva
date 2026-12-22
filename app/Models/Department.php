@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Department extends Model
 {
+    use \App\Concerns\Translatable;
     use ClearsPublicCache, HasSlug, Searchable;
 
     protected array $searchable = ['name'];

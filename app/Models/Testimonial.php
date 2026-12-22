@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Testimonial extends Model
 {
+    use \App\Concerns\Translatable;
     use ClearsPublicCache, Searchable;
 
     protected array $searchable = ['author_name', 'quote'];
